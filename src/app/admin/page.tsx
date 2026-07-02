@@ -27,7 +27,8 @@ export default function AdminPage() {
     destinations: [],
     blogs: [],
     testimonials: [],
-    faqs: []
+    faqs: [],
+    gallery: []
   });
   const [isLoading, setIsLoading] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState("");
@@ -91,7 +92,8 @@ export default function AdminPage() {
         destinations: data.destinations || [],
         blogs: data.blogs || [],
         testimonials: data.testimonials || [],
-        faqs: data.faqs || []
+        faqs: data.faqs || [],
+        gallery: data.gallery || []
       });
     } catch (err: any) {
       setErrorMsg(err.message || "Error connection failed");
@@ -213,6 +215,8 @@ export default function AdminPage() {
       initialData = { id: "", title: "", content: "", rating: 5, location: "", photo: "" };
     } else if (tab === "faqs") {
       initialData = { id: "", title: "", answer: "", category: "" };
+    } else if (tab === "gallery") {
+      initialData = { id: "", title: "", image_url: "", category: "Destinations", created_at: new Date().toISOString().split("T")[0] };
     }
 
     setFormState({
@@ -394,7 +398,7 @@ export default function AdminPage() {
 
         {/* Tab Selection */}
         <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
-          {["packages", "destinations", "testimonials", "faqs"].map(tab => (
+          {["packages", "destinations", "testimonials", "faqs", "gallery"].map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -450,6 +454,8 @@ export default function AdminPage() {
                   {activeTab === "testimonials" && <th className="p-4 w-20">Rating</th>}
                   {activeTab === "testimonials" && <th className="p-4">Location</th>}
                   {activeTab === "faqs" && <th className="p-4">Category</th>}
+                  {activeTab === "gallery" && <th className="p-4">Image Preview</th>}
+                  {activeTab === "gallery" && <th className="p-4">Category</th>}
                   <th className="p-4 w-28 text-center">Actions</th>
                 </tr>
               </thead>
@@ -475,6 +481,16 @@ export default function AdminPage() {
                       {activeTab === "testimonials" && <td className="p-4 font-semibold text-accent">{item.meta?.rating || item.rating || 5} ★</td>}
                       {activeTab === "testimonials" && <td className="p-4 text-stone-500">{item.meta?.location || item.location || "-"}</td>}
                       {activeTab === "faqs" && <td className="p-4 text-stone-500">{item.meta?.category || item.category || "-"}</td>}
+                      {activeTab === "gallery" && (
+                        <td className="p-4">
+                          {item.image_url ? (
+                            <img src={item.image_url} alt={item.title} className="w-12 h-12 object-cover border border-stone-200" />
+                          ) : (
+                            <span className="text-stone-400">No Image</span>
+                          )}
+                        </td>
+                      )}
+                      {activeTab === "gallery" && <td className="p-4 text-stone-500">{item.category || "-"}</td>}
                       <td className="p-4 flex items-center justify-center space-x-2">
                         <button
                           onClick={() => openEditModal(activeTab, item)}
@@ -853,24 +869,60 @@ export default function AdminPage() {
                 </>
               )}
 
+              {formState.sheet === "gallery" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Category</label>
+                    <select
+                      value={formState.data.category || "Destinations"}
+                      onChange={(e) => setFormState({
+                        ...formState,
+                        data: { ...formState.data, category: e.target.value }
+                      })}
+                      className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-stone-900"
+                    >
+                      <option value="Destinations">Destinations</option>
+                      <option value="Tours">Tours</option>
+                      <option value="Transport">Transport</option>
+                      <option value="Hotels">Hotels</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Created At Date</label>
+                    <input
+                      type="date"
+                      value={formState.data.created_at || ""}
+                      onChange={(e) => setFormState({
+                        ...formState,
+                        data: { ...formState.data, created_at: e.target.value }
+                      })}
+                      className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-stone-900 font-light"
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* Image URL & content fields */}
               {formState.sheet !== "faqs" && (
                 <div className="space-y-1">
-                  <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Featured Image</label>
+                  <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">
+                    {formState.sheet === "gallery" ? "Gallery Image URL" : "Featured Image"}
+                  </label>
                   <div className="flex gap-2 items-center">
                     <input
                       type="text"
-                      value={formState.data.featured_media_url || formState.data.photo || ""}
+                      value={formState.data.featured_media_url || formState.data.photo || formState.data.image_url || ""}
                       onChange={(e) => setFormState({
                         ...formState,
                         data: { 
                           ...formState.data, 
-                          featured_media_url: e.target.value,
-                          photo: formState.sheet === "testimonials" ? e.target.value : undefined 
+                          featured_media_url: formState.sheet !== "testimonials" && formState.sheet !== "gallery" ? e.target.value : undefined,
+                          photo: formState.sheet === "testimonials" ? e.target.value : undefined,
+                          image_url: formState.sheet === "gallery" ? e.target.value : undefined
                         }
                       })}
                       className="flex-grow bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-foreground"
-                      placeholder="https://images.unsplash.com/... or /uploads/... (or upload using button)"
+                      placeholder="https://images.unsplash.com/... or upload using button"
                     />
                     <label className="cursor-pointer bg-accent hover:bg-accent/80 text-primary px-3 py-2 text-xs font-semibold uppercase tracking-wider transition-colors select-none flex items-center justify-center min-w-[100px] text-center">
                       {isUploadingImage ? <Loader2 size={12} className="animate-spin text-primary" /> : "Upload Image"}
@@ -897,8 +949,9 @@ export default function AdminPage() {
                             if (data.url) {
                               const updatedData = {
                                 ...formState.data,
-                                featured_media_url: data.url,
-                                photo: formState.sheet === "testimonials" ? data.url : undefined
+                                featured_media_url: formState.sheet !== "testimonials" && formState.sheet !== "gallery" ? data.url : undefined,
+                                photo: formState.sheet === "testimonials" ? data.url : undefined,
+                                image_url: formState.sheet === "gallery" ? data.url : undefined
                               };
                               
                               setFormState({

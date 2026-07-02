@@ -93,7 +93,46 @@ export interface FAQ {
   };
 }
 
+export interface GalleryItem {
+  id: number;
+  title: string;
+  image_url: string;
+  category: string;
+  created_at?: string;
+}
+
 // PREMIUM MOCK DATA FALLBACKS
+const MOCK_GALLERY: GalleryItem[] = [
+  {
+    id: 1,
+    title: "Amber Fort Palace",
+    image_url: "https://images.unsplash.com/photo-1599661046289-e31897846e41?q=80&w=1200",
+    category: "Destinations",
+    created_at: "2026-06-25"
+  },
+  {
+    id: 2,
+    title: "Taj Mahal View",
+    image_url: "https://images.unsplash.com/photo-1564507592333-c60657eea523?q=80&w=1200",
+    category: "Destinations",
+    created_at: "2026-06-25"
+  },
+  {
+    id: 3,
+    title: "Luxury Transport Ride",
+    image_url: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?q=80&w=1200",
+    category: "Transport",
+    created_at: "2026-06-25"
+  },
+  {
+    id: 4,
+    title: "Jaipur City Hawa Mahal",
+    image_url: "https://images.unsplash.com/photo-1603262110263-fb0112e7cc33?q=80&w=1200",
+    category: "Tours",
+    created_at: "2026-06-25"
+  }
+];
+
 const MOCK_DESTINATIONS: Destination[] = [
   {
     id: 101,
@@ -671,6 +710,7 @@ interface SheetsData {
   blogs: Blog[];
   testimonials: Testimonial[];
   faqs: FAQ[];
+  gallery: GalleryItem[];
 }
 
 let cachedSheetsData: SheetsData | null = null;
@@ -717,7 +757,8 @@ async function getSheetsData(): Promise<SheetsData> {
         destinations: [],
         blogs: [],
         testimonials: [],
-        faqs: []
+        faqs: [],
+        gallery: []
       };
     }
     const rawData = await res.json();
@@ -799,6 +840,13 @@ async function getSheetsData(): Promise<SheetsData> {
           answer: f.answer || "",
           category: f.category || ""
         }
+      })),
+      gallery: (rawData.gallery || []).map((g: any) => ({
+        id: Number(g.id),
+        title: g.title || "",
+        image_url: g.image_url || "",
+        category: g.category || "",
+        created_at: g.created_at || ""
       }))
     };
     
@@ -810,7 +858,8 @@ async function getSheetsData(): Promise<SheetsData> {
       destinations: [],
       blogs: [],
       testimonials: [],
-      faqs: []
+      faqs: [],
+      gallery: []
     };
   }
 }
@@ -1105,5 +1154,21 @@ export async function getBlogBySlug(slug: string): Promise<Blog | null> {
     return MOCK_BLOGS.find(b => b.slug === slug) || null;
   }
 }
+
+export async function getGalleryItems(): Promise<GalleryItem[]> {
+  try {
+    if (GOOGLE_SHEET_API) {
+      const data = await getSheetsData();
+      if (data.gallery && data.gallery.length > 0) {
+        return data.gallery;
+      }
+    }
+    return MOCK_GALLERY;
+  } catch (error) {
+    console.warn("getGalleryItems: Falling back to mock gallery data.", error);
+    return MOCK_GALLERY;
+  }
+}
+
 
 

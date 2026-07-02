@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { FloatingButtons } from "@/components/layout/FloatingButtons";
+import { NetworkStatus } from "@/components/layout/NetworkStatus";
 import { getTravelAgencySchema } from "@/lib/seo";
 import Script from "next/script";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        <NetworkStatus />
         <Header />
         <main className="flex-grow pt-[72px]">
           <Breadcrumbs />

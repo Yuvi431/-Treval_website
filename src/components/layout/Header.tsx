@@ -13,7 +13,7 @@ const NAVIGATION_ITEMS = [
   { label: "Destinations", href: "/destinations" },
   { label: "Packages", href: "/packages" },
   { label: "Golden Triangle", href: "/golden-triangle" },
-  { label: "Custom Package", href: "/custom-package" },
+  { label: "Gallery", href: "/gallery" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

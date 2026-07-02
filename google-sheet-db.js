@@ -1,7 +1,7 @@
 const SECRET_TOKEN = "MarudharToursSecureToken2026";
 
 // ====== PASTE YOUR GOOGLE SHEET ID HERE ======
-const SPREADSHEET_ID = "1JsZWZVX9YO-8c_AgxNdA_Zb02H8Vrhc7645CgeDCqZ4";
+const SPREADSHEET_ID = "1Hc_bv2ram_FtV_E9zT25Af65ZtdSxPzC2EDIWILYOuA";
 
 // ====== DATABASE SCHEMAS ======
 const SCHEMAS = {
@@ -31,11 +31,19 @@ const SCHEMAS = {
 
   faqs: [
     "id", "title", "answer", "category"
+  ],
+
+  gallery: [
+    "id", "title", "image_url", "category", "created_at"
   ]
 };
 
 // ====== GET SPREADSHEET ======
 function getSpreadsheet() {
+  try {
+    const active = SpreadsheetApp.getActiveSpreadsheet();
+    if (active) return active;
+  } catch (error) {}
   return SpreadsheetApp.openById(SPREADSHEET_ID);
 }
 

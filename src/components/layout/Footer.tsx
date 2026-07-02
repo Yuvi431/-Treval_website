@@ -95,6 +95,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/gallery" className="hover:text-accent transition-colors hover:pl-1 duration-200 block">
+                Travel Gallery
+              </Link>
+            </li>
+            <li>
               <Link href="/about" className="hover:text-accent transition-colors hover:pl-1 duration-200 block">
                 Our Story
               </Link>
