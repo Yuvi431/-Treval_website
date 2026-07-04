@@ -11,8 +11,16 @@ import { Button } from "../ui/Button";
 const NAVIGATION_ITEMS = [
   { label: "Home", href: "/" },
   { label: "Destinations", href: "/destinations" },
-  { label: "Packages", href: "/packages" },
-  { label: "Golden Triangle", href: "/golden-triangle" },
+  {
+    label: "Tour Packages",
+    children: [
+      { label: "Golden Triangle", href: "/golden-triangle" },
+      { label: "Same Day Tour", href: "/same-tour" },
+      { label: "Taj with Varanasi", href: "/taj-varanasi" },
+      { label: "Taj with Khajuraho & Varanasi", href: "/taj-khajuraho-varanasi" },
+      { label: "Customised Tour", href: "/custom-package" },
+    ],
+  },
   { label: "Gallery", href: "/gallery" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
@@ -22,6 +30,7 @@ export function Header() {
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [expandedDropdown, setExpandedDropdown] = React.useState<string | null>(null);
   const pathname = usePathname();
 
   React.useEffect(() => {
@@ -44,6 +53,7 @@ export function Header() {
   // Close mobile menu on route change
   React.useEffect(() => {
     setMobileMenuOpen(false);
+    setExpandedDropdown(null);
   }, [pathname]);
 
   // Determine if the current page has a dark header overlay (Home page & Destination details)
@@ -92,11 +102,42 @@ export function Header() {
         {/* Desktop Navigation */}
         <nav className="hidden lg:flex items-center justify-center space-x-6 xl:space-x-8 2xl:space-x-10">
           {NAVIGATION_ITEMS.map((item) => {
+            if (item.children) {
+              const isAnyChildActive = item.children.some((child) => pathname === child.href);
+              return (
+                <div key={item.label} className="relative group py-2">
+                  <button
+                    className={cn(
+                      "text-sm uppercase tracking-widest transition-colors font-medium flex items-center cursor-pointer",
+                      isAnyChildActive ? "text-accent font-semibold" : "text-white/90 hover:text-accent"
+                    )}
+                  >
+                    <span>{item.label}</span>
+                  </button>
+                  {/* Dropdown Menu */}
+                  <div className="absolute top-full left-0 mt-1 w-64 bg-primary border border-accent/20 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 flex flex-col py-2">
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className={cn(
+                          "px-4 py-2.5 text-xs uppercase tracking-wider transition-colors hover:bg-accent/15 hover:text-accent font-medium text-white/95 text-left",
+                          pathname === child.href && "text-accent bg-accent/10"
+                        )}
+                      >
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            }
+
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={item.href || "#"}
                 className={cn(
                   "text-sm uppercase tracking-widest transition-colors relative py-2 font-medium",
                   isActive
@@ -144,15 +185,38 @@ export function Header() {
         <div className="fixed inset-x-0 top-[72px] z-40 bg-primary/95 backdrop-blur-lg lg:hidden flex flex-col px-8 pt-6 pb-8 h-auto max-h-[calc(100vh-72px)] overflow-y-auto animate-fade-in border-b border-accent/20 shadow-xl">
           <div className="flex flex-col space-y-5">
             {NAVIGATION_ITEMS.map((item) => {
-              const isActive = pathname === item.href;
+              if (item.children) {
+                return (
+                  <div key={item.label} className="group space-y-2">
+                    <button
+                      className="w-full flex items-center justify-between text-base font-playfair font-semibold tracking-wider text-white/90 hover:text-accent py-1 text-left cursor-pointer"
+                    >
+                      <span>{item.label}</span>
+                    </button>
+                    <div className="max-h-0 overflow-hidden group-hover:max-h-96 transition-all duration-500 ease-in-out">
+                      <div className="flex flex-col space-y-3 pl-3 border-l border-accent/20 pt-2 pb-1">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-sm font-playfair font-semibold tracking-wider transition-colors text-white/90 hover:text-accent"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "text-base font-playfair font-semibold tracking-wider transition-colors",
-                    isActive ? "text-accent" : "text-white/90 hover:text-accent"
-                  )}
+                  href={item.href || "#"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-base font-playfair font-semibold tracking-wider transition-colors text-white/90 hover:text-accent"
                 >
                   {item.label}
                 </Link>

@@ -48,7 +48,33 @@ const nextConfig: NextConfig = {
 
   // ── Redirects ────────────────────────────────────────
   async redirects() {
-    return [];
+    return [
+      {
+        source: "/packages",
+        destination: "/same-tour",
+        permanent: true,
+      },
+      {
+        source: "/packages/rajasthan-royal-heritage-tour",
+        destination: "/same-tour",
+        permanent: true,
+      },
+      {
+        source: "/packages/golden-triangle-and-spiritual-india",
+        destination: "/taj-varanasi",
+        permanent: true,
+      },
+      {
+        source: "/packages/thar-desert-explorer",
+        destination: "/same-tour",
+        permanent: true,
+      },
+      {
+        source: "/packages/golden-triangle-tour",
+        destination: "/golden-triangle",
+        permanent: true,
+      }
+    ];
   },
 };
 
