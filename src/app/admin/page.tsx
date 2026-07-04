@@ -450,7 +450,6 @@ export default function AdminPage() {
                   <th className="p-4 w-16">ID</th>
                   <th className="p-4">Title / Label</th>
                   <th className="p-4">Slug / Reference</th>
-                  {activeTab === "packages" && <th className="p-4 w-28">Price</th>}
                   {activeTab === "packages" && <th className="p-4 w-28">Duration</th>}
                   {activeTab === "testimonials" && <th className="p-4 w-20">Rating</th>}
                   {activeTab === "testimonials" && <th className="p-4">Location</th>}
@@ -477,7 +476,6 @@ export default function AdminPage() {
                       <td className="p-4 text-stone-500 font-mono text-[10px]">
                         {item.slug || item.category || "-"}
                       </td>
-                      {activeTab === "packages" && <td className="p-4 text-accent font-semibold">${item.meta?.price || item.price || 0}</td>}
                       {activeTab === "packages" && <td className="p-4 text-stone-500">{item.meta?.duration || item.duration || "-"}</td>}
                       {activeTab === "testimonials" && <td className="p-4 font-semibold text-accent">{item.meta?.rating || item.rating || 5} ★</td>}
                       {activeTab === "testimonials" && <td className="p-4 text-stone-500">{item.meta?.location || item.location || "-"}</td>}

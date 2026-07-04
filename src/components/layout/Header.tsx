@@ -186,14 +186,19 @@ export function Header() {
           <div className="flex flex-col space-y-5">
             {NAVIGATION_ITEMS.map((item) => {
               if (item.children) {
+                const isOpen = expandedDropdown === item.label;
                 return (
-                  <div key={item.label} className="group space-y-2">
+                  <div key={item.label} className="space-y-2">
                     <button
+                      onClick={() => setExpandedDropdown(isOpen ? null : item.label)}
                       className="w-full flex items-center justify-between text-base font-playfair font-semibold tracking-wider text-white/90 hover:text-accent py-1 text-left cursor-pointer"
                     >
                       <span>{item.label}</span>
                     </button>
-                    <div className="max-h-0 overflow-hidden group-hover:max-h-96 transition-all duration-500 ease-in-out">
+                    <div className={cn(
+                      "overflow-hidden transition-all duration-500 ease-in-out",
+                      isOpen ? "max-h-96 opacity-100 mt-2" : "max-h-0 opacity-0"
+                    )}>
                       <div className="flex flex-col space-y-3 pl-3 border-l border-accent/20 pt-2 pb-1">
                         {item.children.map((child) => (
                           <Link

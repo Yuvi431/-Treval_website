@@ -178,7 +178,7 @@ export default async function DestinationDetailPage({ params }: PageProps) {
 
           {/* CTA panel */}
           <div className="bg-primary text-white p-8 space-y-4 border border-white/5">
-            <h4 className="font-playfair text-lg font-bold">Plan A Custom Trip</h4>
+            <h4 className="font-playfair text-lg font-bold !text-white">Plan A Custom Trip</h4>
             <p className="text-xs text-white/70 leading-relaxed font-light">
               Want to see {dest.title.rendered}? Our luxury can craft a bespoke itinerary tailored just for you.
             </p>

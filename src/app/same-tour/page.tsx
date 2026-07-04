@@ -17,10 +17,16 @@ export const metadata: Metadata = {
 export default function SameTourPage() {
   return (
     <div className="py-16 px-6 max-w-[1600px] mx-auto w-full">
-      <div className="text-center mb-16">
-        <h1 className="font-playfair text-4xl md:text-5xl font-bold tracking-wide" style={{ color: '#c59b27' }}>
+      <div className="mb-16 space-y-4 max-w-3xl">
+        <span className="text-[10px] tracking-[0.4em] uppercase text-accent font-semibold block">
+          Explore India in a Day
+        </span>
+        <h1 className="font-playfair text-4xl md:text-5xl font-bold tracking-wide">
           Same Day Tour
         </h1>
+        <p className="text-base text-foreground/75 font-light leading-relaxed">
+          Discover the best of India&apos;s iconic cities with our expertly curated same day tours. Each destination offers a unique blend of history, culture, and unforgettable experiences.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
