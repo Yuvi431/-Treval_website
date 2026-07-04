@@ -426,11 +426,12 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
       </section>
 
       {/* 3. Redesigned Why Choose Us Section */}
-      <section className="bg-primary text-white py-16 px-6 relative overflow-hidden">
+      <section className="bg-primary text-white py-20 px-6 relative overflow-hidden">
         <div className="absolute -right-24 -top-24 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -left-24 -bottom-24 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
-          <div className="lg:col-span-5 relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-4 border-accent p-1 bg-stone-100/10 shadow-lg">
+          <div className="lg:col-span-5 relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-4 border-orange-500 p-1 bg-stone-100/10 shadow-xl">
             <div className="relative w-full h-full overflow-hidden rounded-xl">
               <Image
                 src="https://images.unsplash.com/photo-1542401886-65d6c61db217?q=80&w=1200"
@@ -439,38 +440,49 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
                 className="object-cover"
               />
             </div>
-            <div className="absolute top-5 left-5 bg-accent text-white text-[10px] uppercase tracking-widest px-4 py-2 font-bold shadow-md rounded">
+            <div className="absolute top-5 left-5 bg-orange-500 text-white text-[10px] uppercase tracking-widest px-4 py-2 font-bold shadow-md rounded flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
               Est. 2012
             </div>
           </div>
 
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3">
-              <span className="text-[10px] tracking-[0.4em] uppercase text-accent font-bold block">
-                the marudhar advantage
-              </span>
+          <div className="lg:col-span-7 space-y-8">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                <span className="text-[10px] tracking-[0.4em] uppercase text-orange-500 font-bold block">
+                  the marudhar advantage
+                </span>
+              </div>
               <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold text-white leading-tight">
-                Why Choose Marudhar Tours India?
+                Why Choose <span className="text-orange-500">Marudhar Tours India</span>?
               </h2>
-              <p className="text-xs md:text-sm text-white/80 font-light leading-relaxed max-w-xl">
-                We design custom tours tailored to your needs, providing private tour guides, fully vetted luxury transport cabs, and 24/7 dedicated assistance.
+              <p className="text-sm md:text-base text-white/80 font-light leading-relaxed max-w-2xl">
+                We design <strong className="font-semibold text-orange-500">custom tours tailored to your needs</strong>, providing <strong className="font-semibold text-white">private tour guides</strong>, <strong className="font-semibold text-white">fully vetted luxury transport cabs</strong>, and <strong className="font-semibold text-orange-500">24/7 dedicated assistance</strong>.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
               {[
                 { title: "Local Travel Experts", desc: "No middle-agents; you deal directly with local travel planner specialists.", icon: Map },
                 { title: "Personalised Itineraries", desc: "Customized according to your budget and travel pace.", icon: Sliders },
                 { title: "Clear Transparency", desc: "No hidden charges, honest quotes, and secure payment systems.", icon: Receipt },
-                { title: "24/7 Support Support", desc: "Always available via direct call or WhatsApp messenger.", icon: Headphones }
+                { title: "24/7 Support", desc: "Always available via direct call or WhatsApp messenger.", icon: Headphones }
               ].map((val, idx) => (
-                <div key={idx} className="flex gap-4">
-                  <div className="w-10 h-10 shrink-0 bg-white/10 rounded-full border border-white/20 flex items-center justify-center text-accent">
+                <div 
+                  key={idx} 
+                  className="flex gap-4 p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-sm shadow-sm hover:shadow-md hover:bg-white/[0.07] hover:border-orange-500/40 transition-all duration-300 transform hover:-translate-y-1 group"
+                >
+                  <div className="w-10 h-10 shrink-0 bg-white/10 rounded-full border border-white/20 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
                     <val.icon size={18} />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-modern-serif text-xs font-bold text-accent uppercase tracking-wider">{val.title}</h4>
-                    <p className="text-[11px] text-white/70 leading-relaxed font-light">{val.desc}</p>
+                    <h4 className="font-modern-serif text-xs font-bold text-orange-500 uppercase tracking-wider group-hover:text-orange-400 transition-colors">
+                      {val.title}
+                    </h4>
+                    <p className="text-[11px] text-white/70 leading-relaxed font-light">
+                      {val.desc}
+                    </p>
                   </div>
                 </div>
               ))}
