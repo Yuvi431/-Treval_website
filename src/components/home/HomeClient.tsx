@@ -454,7 +454,7 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
                   the marudhar advantage
                 </span>
               </div>
-              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold text-orange-500 leading-tight">
+              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold !text-orange-500 leading-tight">
                 Why Choose Marudhar Tours India?
               </h2>
               <p className="text-sm md:text-base text-white/80 font-light leading-relaxed max-w-2xl">
@@ -477,7 +477,7 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
                     <val.icon size={18} />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-modern-serif text-xs font-bold text-orange-500 uppercase tracking-wider group-hover:text-orange-400 transition-colors">
+                    <h4 className="font-modern-serif text-xs font-bold !text-orange-500 uppercase tracking-wider group-hover:!text-orange-400 transition-colors">
                       {val.title}
                     </h4>
                     <p className="text-[11px] text-white/70 leading-relaxed font-light">
