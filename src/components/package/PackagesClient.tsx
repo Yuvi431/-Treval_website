@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TravelPackage, Destination } from "@/lib/api";
 import { PackageCard } from "./PackageCard";
 import { Button } from "../ui/Button";
+import { useDesign } from "@/context/DesignContext";
+import { cn } from "@/lib/utils";
 
 interface PackagesClientProps {
   initialPackages: TravelPackage[];
@@ -13,6 +15,7 @@ interface PackagesClientProps {
 }
 
 export function PackagesClient({ initialPackages, destinations }: PackagesClientProps) {
+  const { designVersion } = useDesign();
   const [search, setSearch] = React.useState("");
   const [selectedDest, setSelectedDest] = React.useState("");
   const [selectedCat, setSelectedCat] = React.useState("");
@@ -91,9 +94,9 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
       {/* Sidebar Filters */}
-      <aside className="lg:col-span-1 space-y-8 bg-stone-50 dark:bg-stone-900/10 p-6 border border-[var(--border-color)] h-fit">
+      <aside className={cn("lg:col-span-1 space-y-8 p-6 border h-fit", designVersion === "modern" ? "bg-white border-stone-200 rounded-2xl shadow-sm" : "bg-stone-50 border-[var(--border-color)]")}>
         <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-          <h3 className="font-playfair text-lg font-bold flex items-center text-foreground">
+          <h3 className={cn("text-lg font-bold flex items-center text-foreground", designVersion === "modern" ? "font-modern-serif text-[#62021c]" : "font-playfair")}>
             <SlidersHorizontal size={18} className="mr-2 text-accent" />
             Filters
           </h3>

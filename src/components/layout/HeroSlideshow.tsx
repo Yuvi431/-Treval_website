@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { useDesign } from "@/context/DesignContext";
 
 const IMAGES = [
   "/jaipur.avif",
@@ -11,6 +12,7 @@ const IMAGES = [
 ];
 
 export function HeroSlideshow() {
+  const { designVersion } = useDesign();
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   React.useEffect(() => {
@@ -20,6 +22,7 @@ export function HeroSlideshow() {
     return () => clearInterval(timer);
   }, []);
 
+
   return (
     <div className="absolute inset-0 z-0">
       {IMAGES.map((src, index) => {
@@ -28,7 +31,7 @@ export function HeroSlideshow() {
           <div
             key={src}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              isActive ? "opacity-60" : "opacity-0"
+              isActive ? "opacity-100" : "opacity-0"
             }`}
           >
             <Image

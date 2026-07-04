@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display, Plus_Jakarta_Sans, Averia_Serif_Libre, Kaushan_Script } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { FloatingButtons } from "@/components/layout/FloatingButtons";
 import { NetworkStatus } from "@/components/layout/NetworkStatus";
 import { getTravelAgencySchema } from "@/lib/seo";
-import Script from "next/script";
+import { DesignProvider } from "@/context/DesignContext";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -17,6 +17,26 @@ const inter = Inter({
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-modern-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const averiaSerif = Averia_Serif_Libre({
+  variable: "--font-modern-serif",
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const kaushanScript = Kaushan_Script({
+  variable: "--font-modern-script",
+  weight: "400",
   subsets: ["latin"],
   display: "swap",
 });
@@ -78,7 +98,7 @@ export default function RootLayout({
   const schema = getTravelAgencySchema();
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${plusJakarta.variable} ${averiaSerif.variable} ${kaushanScript.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         {/* Cross-browser compatibility meta tags */}
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -103,15 +123,17 @@ export default function RootLayout({
         <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
       </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
-        <div id="google_translate_element" style={{ display: "none" }} />
-        <NetworkStatus />
-        <Header />
-        <main className="flex-grow pt-[72px]">
-          <Breadcrumbs />
-          {children}
-        </main>
-        <Footer />
-        <FloatingButtons />
+        <DesignProvider>
+          <div id="google_translate_element" style={{ display: "none" }} />
+          <NetworkStatus />
+          <Header />
+          <main className="flex-grow pt-[72px]">
+            <Breadcrumbs />
+            {children}
+          </main>
+          <Footer />
+          <FloatingButtons />
+        </DesignProvider>
       </body>
     </html>
   );

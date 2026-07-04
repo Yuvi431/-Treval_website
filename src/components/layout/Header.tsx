@@ -7,6 +7,7 @@ import { Menu, X, PhoneCall } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/Button";
+import { useDesign } from "@/context/DesignContext";
 
 const NAVIGATION_ITEMS = [
   { label: "Home", href: "/" },
@@ -27,6 +28,7 @@ const NAVIGATION_ITEMS = [
 ];
 
 export function Header() {
+  const { designVersion, toggleDesignVersion } = useDesign();
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
@@ -91,6 +93,155 @@ export function Header() {
   }, [pathname]);
 
   const isTransparent = !scrolled && hasDarkHero && !isMobile;
+
+  if (designVersion === "modern") {
+    return (
+      <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white shadow-md border-b border-stone-200">
+        {/* Top utility row */}
+        <div className="bg-[#0A2240] text-white text-[10px] uppercase tracking-wider py-2 px-6 md:px-12 flex justify-between items-center">
+          <div className="flex items-center space-x-6">
+            <span className="flex items-center space-x-1.5 font-bold text-accent">
+              <PhoneCall size={12} />
+              <span>+91 95095 99502</span>
+            </span>
+            <span className="hidden sm:inline text-white/40">|</span>
+            <span className="hidden sm:inline text-white/80">sonusingh1985@gmail.com</span>
+          </div>
+          <div className="flex items-center space-x-4">
+            {/* Design switcher */}
+            <button
+              onClick={toggleDesignVersion}
+              className="bg-accent hover:bg-accent-hover text-white text-[9px] font-extrabold px-3 py-1 rounded-full cursor-pointer transition-colors"
+            >
+              Classic UI
+            </button>
+            {/* Language switcher */}
+            <div className="flex items-center space-x-1 bg-white/10 rounded-full p-0.5 text-[9px] font-bold">
+              <button
+                onClick={() => handleLanguageChange("en")}
+                className={cn(
+                  "px-2 py-0.5 rounded-full cursor-pointer transition-all",
+                  currentLang === "en" ? "bg-accent text-white" : "text-white/60 hover:text-white"
+                )}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => handleLanguageChange("ja")}
+                className={cn(
+                  "px-2 py-0.5 rounded-full cursor-pointer transition-all",
+                  currentLang === "ja" ? "bg-accent text-white" : "text-white/60 hover:text-white"
+                )}
+              >
+                JA
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Main header row */}
+        <div className="px-6 md:px-12 py-3 flex justify-between items-center max-w-[1600px] mx-auto w-full">
+          {/* Logo */}
+          <Link href="/" className="group flex items-center space-x-3 shrink-0">
+            <div className="relative w-11 h-11 overflow-hidden rounded-full border border-accent bg-[#0A2240] flex-shrink-0">
+              <Image
+                src="/mti-logo.jpg"
+                alt="Marudhar Tours India Logo"
+                fill
+                className="object-cover scale-105"
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-modern-serif text-base font-extrabold tracking-widest text-[#0A2240] group-hover:text-accent transition-colors leading-none">
+                MARUDHAR
+              </span>
+              <span className="text-[9px] tracking-[0.3em] uppercase text-accent font-semibold leading-none mt-1.5">
+                Tours India
+              </span>
+            </div>
+          </Link>
+
+          {/* Desktop Nav Items */}
+          <nav className="hidden lg:flex items-center space-x-6 xl:space-x-8">
+            {NAVIGATION_ITEMS.map((item) => {
+              if (item.children) {
+                const isAnyChildActive = item.children.some((child) => pathname === child.href);
+                return (
+                  <div key={item.label} className="relative group py-2">
+                    <button
+                      className={cn(
+                        "text-[11px] uppercase tracking-wider font-bold transition-colors flex items-center cursor-pointer",
+                        isAnyChildActive ? "text-accent" : "text-stone-700 hover:text-accent"
+                      )}
+                    >
+                      <span>{item.label}</span>
+                    </button>
+                    <div className="absolute top-full left-0 mt-1 w-60 bg-white border border-stone-100 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 flex flex-col py-2 rounded-lg">
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          className={cn(
+                            "px-4 py-2.5 text-[11px] uppercase tracking-wider font-semibold text-stone-700 hover:bg-stone-50 hover:text-accent",
+                            pathname === child.href && "text-accent bg-accent/5"
+                          )}
+                        >
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href || "#"}
+                  className={cn(
+                    "text-[11px] uppercase tracking-wider font-bold transition-colors py-2",
+                    isActive ? "text-accent" : "text-stone-700 hover:text-accent"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Mobile menu trigger */}
+          <div className="lg:hidden flex items-center">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 text-stone-700 hover:text-accent focus:outline-none"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile menu drawer */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-x-0 top-[104px] z-40 bg-white border-b border-stone-200 shadow-2xl lg:hidden flex flex-col px-6 py-6 space-y-4 max-h-[calc(100vh-104px)] overflow-y-auto">
+            <div className="flex flex-col space-y-4">
+              {NAVIGATION_ITEMS.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href || "#"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs uppercase tracking-wider font-bold text-stone-800 hover:text-accent"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+      </header>
+    );
+  }
 
   return (
     <header
@@ -178,8 +329,18 @@ export function Header() {
           })}
         </nav>
 
-        {/* Desktop Language Switcher */}
-        <div className="hidden lg:flex justify-end items-center">
+        {/* Desktop Language & Design Switcher */}
+        <div className="hidden lg:flex justify-end items-center space-x-3">
+          {/* Design Layout Toggler */}
+          <button
+            onClick={toggleDesignVersion}
+            className="flex items-center space-x-1.5 bg-accent/15 border border-accent/30 rounded-full px-3 py-1.5 text-[9px] uppercase tracking-wider font-bold text-accent hover:bg-accent/25 transition-all duration-300 cursor-pointer shadow-sm"
+            title="Switch Website Theme Design"
+          >
+            <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+            <span>{designVersion === "classic" ? "Modern UI" : "Classic UI"}</span>
+          </button>
+
           <div className="flex items-center space-x-1 bg-stone-900/40 border border-accent/20 rounded-full p-1 text-[10px] uppercase tracking-widest font-semibold">
             <button
               onClick={() => handleLanguageChange("en")}
@@ -203,7 +364,16 @@ export function Header() {
         </div>
 
         {/* Mobile Toggle */}
-        <div className="flex items-center justify-end space-x-4 lg:hidden">
+        <div className="flex items-center justify-end space-x-3 lg:hidden">
+          {/* Design Layout Toggler Mobile */}
+          <button
+            onClick={toggleDesignVersion}
+            className="flex items-center space-x-1 bg-accent/15 border border-accent/30 rounded-full px-2.5 py-1 text-[8px] uppercase tracking-wider font-bold text-accent hover:bg-accent/25 transition-all duration-300 cursor-pointer scale-90"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            <span>{designVersion === "classic" ? "Modern" : "Classic"}</span>
+          </button>
+
           <div className="flex items-center space-x-1 bg-stone-900/45 border border-accent/25 rounded-full p-1 text-[9px] uppercase tracking-widest font-semibold scale-90">
             <button
               onClick={() => handleLanguageChange("en")}
