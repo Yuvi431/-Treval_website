@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { MapPin, Calendar, Users, Hotel, ShieldCheck, ShieldX, Car } from "lucide-react";
+import { MapPin, Calendar, Users, Hotel, Car } from "lucide-react";
 import { getTravelPackageBySlug, getTravelPackages } from "@/lib/api";
 import { getTripSchema, getFAQPageSchema } from "@/lib/seo";
 import { PackageGallery } from "@/components/package/PackageGallery";
 import { InquiryForm } from "@/components/package/InquiryForm";
 import { PackageCard } from "@/components/package/PackageCard";
 import { Accordion } from "@/components/ui/Accordion";
-import { formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -148,37 +147,7 @@ export default async function PackageDetailPage({ params }: PageProps) {
             )}
 
             {/* Inclusions & Exclusions */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-[var(--border-color)] py-8">
-              <div className="space-y-4">
-                <h3 className="font-playfair text-lg font-bold flex items-center text-foreground">
-                  <ShieldCheck size={18} className="text-green-600 mr-2" />
-                  What's Included
-                </h3>
-                <ul className="space-y-2 text-xs text-foreground/80 font-light">
-                  {pkg.meta.included_services.map((inc, i) => (
-                    <li key={i} className="flex items-center">
-                      <span className="w-1.5 h-1.5 bg-green-600 mr-2 shrink-0" />
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
 
-              <div className="space-y-4">
-                <h3 className="font-playfair text-lg font-bold flex items-center text-foreground">
-                  <ShieldX size={18} className="text-red-500 mr-2" />
-                  What's Excluded
-                </h3>
-                <ul className="space-y-2 text-xs text-foreground/80 font-light">
-                  {pkg.meta.excluded_services.map((exc, i) => (
-                    <li key={i} className="flex items-center">
-                      <span className="w-1.5 h-1.5 bg-red-400 mr-2 shrink-0" />
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
 
             {/* Hotels & Transportation */}
             {(pkg.meta.hotel_information || pkg.meta.transportation_information) && (
@@ -222,32 +191,12 @@ export default async function PackageDetailPage({ params }: PageProps) {
           {/* Right: Sticky Booking Panel */}
           <div className="lg:col-span-1">
             <div className="sticky top-[100px] space-y-6">
-              {/* Price Panel */}
-              <div className="bg-primary text-white p-6 border border-white/5 shadow-md">
-                <span className="text-[10px] uppercase tracking-widest text-accent font-semibold block mb-1">
-                  Private Journey Pricing
+              {/* Book Now Button */}
+              <a href="#booking-form" className="block w-full">
+                <span className="w-full text-center block bg-accent hover:bg-accent-hover text-white font-semibold py-4 uppercase tracking-widest text-xs shadow-md transition-colors cursor-pointer">
+                  Book This Journey Now
                 </span>
-                <div className="flex items-baseline space-x-2">
-                  {pkg.meta.discount_price ? (
-                    <>
-                      <span className="font-playfair text-3xl font-bold text-accent">
-                        {formatPrice(pkg.meta.discount_price)}
-                      </span>
-                      <span className="text-xs text-white/50 line-through">
-                        {formatPrice(pkg.meta.price)}
-                      </span>
-                    </>
-                  ) : (
-                    <span className="font-playfair text-3xl font-bold text-white">
-                      {formatPrice(pkg.meta.price)}
-                    </span>
-                  )}
-                  <span className="text-xs text-white/70 font-light">USD / person</span>
-                </div>
-                <p className="text-[10px] text-white/60 font-light mt-2 leading-relaxed">
-                  * All pricing is based on double occupancy. Solo explorer supplements and private group discounts apply.
-                </p>
-              </div>
+              </a>
 
               {/* Inquiry Form */}
               <InquiryForm packageName={pkg.title.rendered} />

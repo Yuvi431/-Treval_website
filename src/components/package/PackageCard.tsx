@@ -1,16 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Clock, Tag } from "lucide-react";
+import { Clock } from "lucide-react";
 import { TravelPackage } from "@/lib/api";
 import { Card, CardContent } from "../ui/Card";
-import { formatPrice } from "@/lib/utils";
 
 interface PackageCardProps {
   pkg: TravelPackage;
 }
 
 export function PackageCard({ pkg }: PackageCardProps) {
-  const { duration, price, discount_price, highlights } = pkg.meta;
+  const { duration, highlights } = pkg.meta;
   const categories = pkg.categories_names || [];
 
   return (
@@ -79,34 +78,23 @@ export function PackageCard({ pkg }: PackageCardProps) {
           </div>
         )}
 
-        {/* Pricing & Button */}
-        <div className="flex items-center justify-between mt-6 pt-4 border-t border-[var(--border-color)]">
-          <div>
-            {discount_price ? (
-              <div className="flex items-center space-x-2">
-                <span className="text-base font-semibold text-accent">
-                  {formatPrice(discount_price)}
-                </span>
-                <span className="text-sm text-foreground/45 line-through font-light">
-                  {formatPrice(price)}
-                </span>
-              </div>
-            ) : (
-              <span className="text-base font-semibold text-accent">
-                {formatPrice(price)}
-              </span>
-            )}
-            <span className="text-[10px] text-foreground/45 uppercase tracking-wider block -mt-1">
-              per person
-            </span>
-          </div>
-
+        {/* Buttons */}
+        <div className="flex items-center justify-between gap-4 mt-6 pt-4 border-t border-[var(--border-color)]">
           <Link
             href={`/packages/${pkg.slug}`}
-            className="text-sm uppercase tracking-widest text-primary font-semibold hover:text-accent transition-colors flex items-center space-x-1"
+            className="flex-1"
           >
-            <span>Details</span>
-            <span>→</span>
+            <span className="w-full text-center block text-[11px] uppercase tracking-widest text-primary font-semibold hover:text-accent py-2.5 transition-colors border border-primary/20 cursor-pointer">
+              Details
+            </span>
+          </Link>
+          <Link
+            href={`/packages/${pkg.slug}#booking-form`}
+            className="flex-1"
+          >
+            <span className="w-full text-center block bg-accent hover:bg-accent-hover text-white text-[11px] uppercase tracking-widest font-semibold py-2.5 transition-colors cursor-pointer">
+              Book Now
+            </span>
           </Link>
         </div>
       </CardContent>

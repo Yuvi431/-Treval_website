@@ -69,7 +69,7 @@ export function InquiryForm({ packageName }: InquiryFormProps) {
   };
 
   return (
-    <div className="bg-[var(--card-bg)] border border-[var(--border-color)] p-6 md:p-8 shadow-md">
+    <div id="booking-form" className="bg-[var(--card-bg)] border border-[var(--border-color)] p-6 md:p-8 shadow-md">
       {submitSuccess ? (
         <div className="text-center py-10 space-y-4">
           <div className="flex justify-center text-accent">

@@ -16,7 +16,6 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
   const [search, setSearch] = React.useState("");
   const [selectedDest, setSelectedDest] = React.useState("");
   const [selectedCat, setSelectedCat] = React.useState("");
-  const [maxPrice, setMaxPrice] = React.useState<number>(10000);
   const [durationFilter, setDurationFilter] = React.useState("");
   const [sortBy, setSortBy] = React.useState("featured");
 
@@ -39,23 +38,11 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
     return Array.from(cats);
   }, [initialPackages]);
 
-  // Find overall maximum price to set slider max dynamically
-  const absoluteMaxPrice = React.useMemo(() => {
-    const prices = initialPackages.map((p) => p.meta.discount_price || p.meta.price);
-    return Math.max(...prices, 10000);
-  }, [initialPackages]);
-
-  // Set default slider max on mount
-  React.useEffect(() => {
-    setMaxPrice(absoluteMaxPrice);
-  }, [absoluteMaxPrice]);
-
   // Reset all filters helper
   const handleReset = () => {
     setSearch("");
     setSelectedDest("");
     setSelectedCat("");
-    setMaxPrice(absoluteMaxPrice);
     setDurationFilter("");
     setSortBy("featured");
   };
@@ -77,10 +64,6 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
         // Category Filter
         if (selectedCat && !pkg.categories_names?.includes(selectedCat)) return false;
 
-        // Price Filter
-        const pkgPrice = pkg.meta.discount_price || pkg.meta.price;
-        if (pkgPrice > maxPrice) return false;
-
         // Duration Filter
         if (durationFilter) {
           // Parse number of days
@@ -96,11 +79,6 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
         return true;
       })
       .sort((a, b) => {
-        const aPrice = a.meta.discount_price || a.meta.price;
-        const bPrice = b.meta.discount_price || b.meta.price;
-
-        if (sortBy === "price-asc") return aPrice - bPrice;
-        if (sortBy === "price-desc") return bPrice - aPrice;
         if (sortBy === "duration") {
           const aDays = parseInt(a.meta.duration.match(/(\d+)/)?.[0] || "0");
           const bDays = parseInt(b.meta.duration.match(/(\d+)/)?.[0] || "0");
@@ -108,7 +86,7 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
         }
         return 0; // default featured / no-sort
       });
-  }, [initialPackages, destinations, search, selectedDest, selectedCat, maxPrice, durationFilter, sortBy]);
+  }, [initialPackages, destinations, search, selectedDest, selectedCat, durationFilter, sortBy]);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
@@ -183,28 +161,7 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
           </select>
         </div>
 
-        {/* 4. Price Filter */}
-        <div className="space-y-3">
-          <div className="flex justify-between text-[10px] uppercase tracking-wider text-accent font-semibold">
-            <span>Max Price</span>
-            <span>${maxPrice.toLocaleString()}</span>
-          </div>
-          <input
-            type="range"
-            min={1000}
-            max={absoluteMaxPrice}
-            step={250}
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(Number(e.target.value))}
-            className="w-full accent-accent cursor-pointer bg-stone-300 dark:bg-stone-800"
-          />
-          <div className="flex justify-between text-[9px] text-foreground/45">
-            <span>$1,000</span>
-            <span>${absoluteMaxPrice.toLocaleString()}</span>
-          </div>
-        </div>
-
-        {/* 5. Duration Filter */}
+        {/* 4. Duration Filter */}
         <div className="space-y-2">
           <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
             Duration
@@ -252,8 +209,6 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
               className="bg-transparent border border-[var(--border-color)] px-3 py-1.5 focus:outline-none focus:border-accent text-foreground text-xs cursor-pointer w-full sm:w-auto"
             >
               <option value="featured">Featured / Default</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
               <option value="duration">Duration: Longest First</option>
             </select>
           </div>

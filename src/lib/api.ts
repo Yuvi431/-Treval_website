@@ -310,7 +310,7 @@ const MOCK_PACKAGES: TravelPackage[] = [
       ],
       overview: "Travel through the royal heart of Rajasthan in absolute comfort. From the bustling pink bazaars of Jaipur to the majestic Mehrangarh Fort in Jodhpur and the romantic lake views of Udaipur, you will experience the rich history and hospitality of the Land of Kings.",
       day_wise_itinerary: [
-        { day: 1, title: "Arrival in Jaipur (The Pink City)", description: "Arrive in Jaipur. Check into your luxury hotel. Enjoy a traditional Rajasthani welcome dinner." },
+        { day: 1, title: "Arrival in Jaipur (The Pink City)", description: "Arrive in Jaipur. Check into your luxury hotel and relax." },
         { day: 2, title: "Exploring Jaipur's Royal Forts", description: "Visit Amber Fort, Hawa Mahal, and the City Palace. Explore local markets for block prints and jewelry." },
         { day: 3, title: "Drive to Jodhpur (The Blue City)", description: "Travel to Jodhpur. Check in and relax. In the evening, visit Jaswant Thada monument." },
         { day: 4, title: "Mehrangarh Fort Conquest", description: "Explore the massive Mehrangarh Fort. Take a private walking tour of Jodhpur's blue streets." },
@@ -321,7 +321,7 @@ const MOCK_PACKAGES: TravelPackage[] = [
       ],
       included_services: [
         "5-star heritage hotel accommodations",
-        "All breakfast meals and specialty welcome dinner",
+        "All breakfast meals",
         "Private air-conditioned SUV with professional English-speaking driver",
         "Local expert guides in each city",
         "Boat cruise fees on Lake Pichola"
@@ -430,7 +430,7 @@ const MOCK_PACKAGES: TravelPackage[] = [
         "Camel safari and jeep dune bashing in Jaisalmer",
         "Private guided tour of the living Jaisalmer Fort",
         "Explore the Camel Breeding Farm in Bikaner",
-        "Sunset dining on the dunes with folk music and dance"
+        "Sunset experience on the dunes with folk music and dance"
       ],
       overview: "Experience the magic of the Thar Desert. This package combines the royal heritage of Jodhpur, the golden sand dunes of Jaisalmer, and the camel country of Bikaner for an unforgettable desert adventure.",
       day_wise_itinerary: [
@@ -443,7 +443,7 @@ const MOCK_PACKAGES: TravelPackage[] = [
       ],
       included_services: [
         "Heritage hotel stays and 1 night in luxury desert camp",
-        "All breakfasts, lunches, and traditional desert camp dinners",
+        "All breakfasts and lunches",
         "Camel ride and desert safari fees",
         "Dedicated private SUV with driver for the loop",
         "Local guides in Jaisalmer and Bikaner"

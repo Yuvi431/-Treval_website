@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Calendar, Hotel, ShieldCheck, ShieldX, Car, Award, Sparkles, Map } from "lucide-react";
+import { MapPin, Calendar, Hotel, Car, Award, Sparkles, Map } from "lucide-react";
 import { InquiryForm } from "@/components/package/InquiryForm";
 import { Accordion } from "@/components/ui/Accordion";
 
@@ -241,38 +241,7 @@ export default function GoldenTrianglePage() {
               <Accordion items={itineraryItems} allowMultiple />
             </section>
 
-            {/* Inclusions & Exclusions */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-8 border-y border-[var(--border-color)] py-8">
-              <div className="space-y-4">
-                <h3 className="font-playfair text-lg font-bold flex items-center text-foreground">
-                  <ShieldCheck size={18} className="text-green-600 mr-2" />
-                  What's Included
-                </h3>
-                <ul className="space-y-2 text-xs text-foreground/80 font-light">
-                  {inclusions.map((inc, i) => (
-                    <li key={i} className="flex items-center">
-                      <span className="w-1.5 h-1.5 bg-green-600 mr-2 shrink-0" />
-                      <span>{inc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
 
-              <div className="space-y-4">
-                <h3 className="font-playfair text-lg font-bold flex items-center text-foreground">
-                  <ShieldCheck size={18} className="text-red-500 mr-2" />
-                  What's Excluded
-                </h3>
-                <ul className="space-y-2 text-xs text-foreground/80 font-light">
-                  {exclusions.map((exc, i) => (
-                    <li key={i} className="flex items-center">
-                      <span className="w-1.5 h-1.5 bg-red-400 mr-2 shrink-0" />
-                      <span>{exc}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
 
             {/* Hotels & Transit */}
             <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -309,24 +278,12 @@ export default function GoldenTrianglePage() {
           {/* Right Panel: Sticky Booking / Enquiry Form */}
           <div className="lg:col-span-1">
             <div className="sticky top-[100px] space-y-6">
-              {/* Pricing badge */}
-              <div className="bg-primary text-white p-6 border border-white/5 shadow-md">
-                <span className="text-[10px] uppercase tracking-widest text-accent font-semibold block mb-1">
-                  Bespoke Journey Pricing
+              {/* Book Now Button */}
+              <a href="#booking-form" className="block w-full">
+                <span className="w-full text-center block bg-accent hover:bg-accent-hover text-white font-semibold py-4 uppercase tracking-widest text-xs shadow-md transition-colors cursor-pointer">
+                  Book This Journey Now
                 </span>
-                <div className="flex items-baseline space-x-2">
-                  <span className="font-playfair text-3xl font-bold text-accent">
-                    $2,850
-                  </span>
-                  <span className="text-xs text-white/50 line-through">
-                    $3,200
-                  </span>
-                  <span className="text-xs text-white/70 font-light">USD / person</span>
-                </div>
-                <p className="text-[10px] text-white/60 font-light mt-2 leading-relaxed">
-                  * Custom pricing based on double sharing. Fully customizable itinerary with options to add Varanasi or Udaipur loops.
-                </p>
-              </div>
+              </a>
 
               {/* Inquiry Form component */}
               <InquiryForm packageName="Golden Triangle Tour" />

@@ -17,7 +17,6 @@ import { StatsSection } from "@/components/layout/StatsSection";
 import { TestimonialsSlider } from "@/components/layout/TestimonialsSlider";
 import { Button } from "@/components/ui/Button";
 import { Accordion } from "@/components/ui/Accordion";
-import { formatPrice } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Rajasthan Tour Packages & Desert Safari | Marudhar Tours India",
