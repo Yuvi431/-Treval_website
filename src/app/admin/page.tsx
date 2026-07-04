@@ -39,6 +39,7 @@ export default function AdminPage() {
   const [formState, setFormState] = React.useState<FormState | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isUploadingImage, setIsUploadingImage] = React.useState(false);
+  const [isUploadingGallery, setIsUploadingGallery] = React.useState(false);
 
   const [adminName, setAdminName] = React.useState("");
 
@@ -729,7 +730,74 @@ export default function AdminPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Gallery Image URLs (One per line)</label>
+                      <div className="flex justify-between items-center">
+                        <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Gallery Image URLs (One per line)</label>
+                        <label className="cursor-pointer text-[9px] uppercase tracking-wider text-accent hover:underline font-bold flex items-center gap-1 select-none">
+                          {isUploadingGallery ? <Loader2 size={10} className="animate-spin text-accent" /> : "＋ Upload Image"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setIsUploadingGallery(true);
+                              try {
+                                const formData = new FormData();
+                                formData.append("file", file);
+                                const res = await fetch("/api/upload", {
+                                  method: "POST",
+                                  body: formData,
+                                });
+                                if (!res.ok) {
+                                  const errData = await res.json().catch(() => ({}));
+                                  throw new Error(errData.error || "Upload failed");
+                                }
+                                const data = await res.json();
+                                if (data.url) {
+                                  const currentVal = formState.data.gallery_images || "";
+                                  const newVal = currentVal ? `${currentVal.trim()}\n${data.url}` : data.url;
+                                  const updatedData = {
+                                    ...formState.data,
+                                    gallery_images: newVal
+                                  };
+                                  setFormState({
+                                    ...formState,
+                                    data: updatedData
+                                  });
+                                  if (formState.action === "update") {
+                                    setIsSubmitting(true);
+                                    const saveRes = await fetch(`/api/admin?endpoint=${encodeURIComponent(apiEndpoint)}`, {
+                                      method: "POST",
+                                      headers: {
+                                        "Content-Type": "application/json",
+                                      },
+                                      body: JSON.stringify({
+                                        token: SECRET_TOKEN,
+                                        action: "update",
+                                        sheet: formState.sheet,
+                                        data: updatedData
+                                      })
+                                    });
+                                    const saveJson = await saveRes.json();
+                                    if (saveJson.error) {
+                                      alert("Uploaded but failed to save: " + saveJson.error);
+                                    } else {
+                                      alert("Image uploaded and gallery updated successfully!");
+                                      fetchData(apiEndpoint);
+                                    }
+                                  }
+                                }
+                              } catch (err: any) {
+                                alert("Upload failed: " + err.message);
+                              } finally {
+                                setIsUploadingGallery(false);
+                                setIsSubmitting(false);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
                       <textarea
                         rows={3}
                         value={formState.data.gallery_images || ""}
@@ -840,7 +908,74 @@ export default function AdminPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Gallery Images (One per line)</label>
+                      <div className="flex justify-between items-center">
+                        <label className="text-[9px] uppercase tracking-wider text-foreground/50 font-bold block">Gallery Images (One per line)</label>
+                        <label className="cursor-pointer text-[9px] uppercase tracking-wider text-accent hover:underline font-bold flex items-center gap-1 select-none">
+                          {isUploadingGallery ? <Loader2 size={10} className="animate-spin text-accent" /> : "＋ Upload Image"}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              setIsUploadingGallery(true);
+                              try {
+                                const formData = new FormData();
+                                formData.append("file", file);
+                                const res = await fetch("/api/upload", {
+                                  method: "POST",
+                                  body: formData,
+                                });
+                                if (!res.ok) {
+                                  const errData = await res.json().catch(() => ({}));
+                                  throw new Error(errData.error || "Upload failed");
+                                }
+                                const data = await res.json();
+                                if (data.url) {
+                                  const currentVal = formState.data.gallery || "";
+                                  const newVal = currentVal ? `${currentVal.trim()}\n${data.url}` : data.url;
+                                  const updatedData = {
+                                    ...formState.data,
+                                    gallery: newVal
+                                  };
+                                  setFormState({
+                                    ...formState,
+                                    data: updatedData
+                                  });
+                                  if (formState.action === "update") {
+                                    setIsSubmitting(true);
+                                    const saveRes = await fetch(`/api/admin?endpoint=${encodeURIComponent(apiEndpoint)}`, {
+                                      method: "POST",
+                                      headers: {
+                                        "Content-Type": "application/json",
+                                      },
+                                      body: JSON.stringify({
+                                        token: SECRET_TOKEN,
+                                        action: "update",
+                                        sheet: formState.sheet,
+                                        data: updatedData
+                                      })
+                                    });
+                                    const saveJson = await saveRes.json();
+                                    if (saveJson.error) {
+                                      alert("Uploaded but failed to save: " + saveJson.error);
+                                    } else {
+                                      alert("Image uploaded and gallery updated successfully!");
+                                      fetchData(apiEndpoint);
+                                    }
+                                  }
+                                }
+                              } catch (err: any) {
+                                alert("Upload failed: " + err.message);
+                              } finally {
+                                setIsUploadingGallery(false);
+                                setIsSubmitting(false);
+                              }
+                            }}
+                          />
+                        </label>
+                      </div>
                       <textarea
                         rows={3}
                         value={formState.data.gallery || ""}
