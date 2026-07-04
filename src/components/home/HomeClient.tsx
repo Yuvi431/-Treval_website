@@ -454,8 +454,8 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
                   the marudhar advantage
                 </span>
               </div>
-              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold text-white leading-tight">
-                Why Choose <span className="text-orange-500">Marudhar Tours India</span>?
+              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold text-orange-500 leading-tight">
+                Why Choose Marudhar Tours India?
               </h2>
               <p className="text-sm md:text-base text-white/80 font-light leading-relaxed max-w-2xl">
                 We design <strong className="font-semibold text-orange-500">custom tours tailored to your needs</strong>, providing <strong className="font-semibold text-white">private tour guides</strong>, <strong className="font-semibold text-white">fully vetted luxury transport cabs</strong>, and <strong className="font-semibold text-orange-500">24/7 dedicated assistance</strong>.
