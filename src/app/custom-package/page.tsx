@@ -19,20 +19,16 @@ const CITIES = [
   { id: "other", name: "Outside Rajasthan / Other India Spots" }
 ];
 
-const THEMES = [
-  { id: "heritage", name: "Royal Heritage & Palaces", desc: "Stay in heritage Haveli hotels and palaces" },
-  { id: "desert", name: "Thar Desert & Camels", desc: "Desert safaris, camel tracks, and dune camping" },
-  { id: "spiritual", name: "Spiritual & Cultural", desc: "Temple tours, ghats, and Ganga Aarti" },
-  { id: "adventure", name: "Adventure & Wildlife", desc: "Jeep safaris, wildlife sanctuaries" },
-  { id: "custom", name: "Mix of Everything", desc: "Tailored combination of all experiences" }
-];
+
 
 export default function CustomPackagePage() {
   const [selectedCities, setSelectedCities] = React.useState<string[]>([]);
-  const [selectedTheme, setSelectedTheme] = React.useState<string>("heritage");
+  const [otherCityText, setOtherCityText] = React.useState("");
+
   const [duration, setDuration] = React.useState<number>(7);
   const [guests, setGuests] = React.useState<number>(2);
-  const [hotelPref, setHotelPref] = React.useState<string>("heritage-luxury");
+  const [hotelPref, setHotelPref] = React.useState<string>("heritage");
+  const [guideOnDemand, setGuideOnDemand] = React.useState<string>("no");
   
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -70,9 +66,14 @@ export default function CustomPackagePage() {
         travelDate,
         duration,
         guests,
-        hotelPref,
-        selectedTheme,
-        selectedCities: selectedCities.map(c => CITIES.find(ci => ci.id === c)?.name || c).join(", "),
+        hotelPref: hotelPref === "heritage" ? "Heritage Hotel" : hotelPref === "5-star" ? "5 Star Hotel" : "3 Star Hotel",
+        guideOnDemand: guideOnDemand === "yes" ? "Yes" : "No",
+        selectedCities: selectedCities.map(c => {
+          if (c === "other") {
+            return otherCityText ? `Other (${otherCityText})` : "Other India Spots";
+          }
+          return CITIES.find(ci => ci.id === c)?.name || c;
+        }).join(", "),
         notes,
       };
       
@@ -128,10 +129,12 @@ export default function CustomPackagePage() {
               Thank you, <span className="font-bold text-accent">{fullName}</span>. Our tour specialists at <span className="font-bold">Marudhar Tours India</span> are already compiling custom options matching your choices:
             </p>
             <div className="bg-[var(--background)] p-4 text-left rounded border border-[var(--border-color)] text-xs space-y-2 max-w-md mx-auto">
-              <p><strong>Selected Destinations:</strong> {selectedCities.length > 0 ? selectedCities.map(c => CITIES.find(ci => ci.id === c)?.name).join(", ") : "All Rajasthan Route"}</p>
-              <p><strong>Preferred Theme:</strong> {THEMES.find(t => t.id === selectedTheme)?.name}</p>
+              <p><strong>Selected Destinations:</strong> {selectedCities.length > 0 ? selectedCities.map(c => c === "other" && otherCityText ? `Other (${otherCityText})` : CITIES.find(ci => ci.id === c)?.name || c).join(", ") : "All Rajasthan Route"}</p>
+
               <p><strong>Duration:</strong> {duration} Days</p>
               <p><strong>Travelers:</strong> {guests} guests</p>
+              <p><strong>Hotel Preference:</strong> {hotelPref === "heritage" ? "Heritage Hotel" : hotelPref === "5-star" ? "5 Star Hotel" : "3 Star Hotel"}</p>
+              <p><strong>Guide on Demand:</strong> {guideOnDemand === "yes" ? "Yes" : "No"}</p>
               <p><strong>Est. Start Date:</strong> {travelDate}</p>
             </div>
             <p className="text-xs text-foreground/50">
@@ -143,11 +146,14 @@ export default function CustomPackagePage() {
               onClick={() => {
                 setSuccess(false);
                 setSelectedCities([]);
+                setOtherCityText("");
                 setFullName("");
                 setEmail("");
                 setPhone("");
                 setTravelDate("");
                 setNotes("");
+                setHotelPref("heritage");
+                setGuideOnDemand("no");
               }}
             >
               Plan Another Itinerary
@@ -182,95 +188,101 @@ export default function CustomPackagePage() {
                   );
                 })}
               </div>
+
+              {selectedCities.includes("other") && (
+                <div className="mt-4 space-y-1 animate-fade-in max-w-md">
+                  <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
+                    Please specify the other spots / states:
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={otherCityText}
+                    onChange={(e) => setOtherCityText(e.target.value)}
+                    className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2.5 text-xs focus:outline-none focus:border-accent text-foreground font-light"
+                    placeholder="e.g. Kerala, Goa, Shimla, Varanasi, etc."
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Step 2: Choose Theme */}
+
+
+            {/* Step 3: Duration, Members, Hotel & Guide */}
             <div className="space-y-4">
               <div className="flex items-center space-x-2 border-b border-[var(--border-color)] pb-2">
                 <Compass className="text-accent" size={18} />
-                <h3 className="font-playfair text-lg font-bold">2. What style of travel do you prefer?</h3>
+                <h3 className="font-playfair text-lg font-bold">2. Days, Members, Hotel & Guide Preference</h3>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
-                {THEMES.map(theme => {
-                  const isSelected = selectedTheme === theme.id;
-                  return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 pt-2">
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
+                    Days (Duration)
+                  </label>
+                  <div className="flex items-center space-x-3">
+                    <input
+                      type="range"
+                      min="3"
+                      max="21"
+                      value={duration}
+                      onChange={(e) => setDuration(parseInt(e.target.value))}
+                      className="w-full accent-accent bg-[var(--background)]"
+                    />
+                    <span className="text-xs font-bold text-accent shrink-0">{duration} Days</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
+                    Members (Guests)
+                  </label>
+                  <div className="flex items-center space-x-2">
                     <button
-                      key={theme.id}
                       type="button"
-                      onClick={() => setSelectedTheme(theme.id)}
-                      className={`p-4 text-left border transition-all duration-300 flex flex-col justify-between ${
-                        isSelected
-                          ? "border-accent bg-accent/5 shadow-md"
-                          : "border-[var(--border-color)] bg-[var(--background)] hover:border-accent/30"
-                      }`}
+                      onClick={() => setGuests(prev => Math.max(1, prev - 1))}
+                      className="w-8 h-8 flex items-center justify-center border border-[var(--border-color)] text-sm font-semibold hover:border-accent"
                     >
-                      <span className={`text-xs font-bold ${isSelected ? "text-accent" : "text-foreground"}`}>
-                        {theme.name}
-                      </span>
-                      <span className="text-[10px] text-foreground/60 font-light mt-1">
-                        {theme.desc}
-                      </span>
+                      -
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Step 3: Duration & Guests */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
-                  Duration (Days)
-                </label>
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="range"
-                    min="3"
-                    max="21"
-                    value={duration}
-                    onChange={(e) => setDuration(parseInt(e.target.value))}
-                    className="w-full accent-accent bg-[var(--background)]"
-                  />
-                  <span className="text-xs font-bold text-accent shrink-0">{duration} Days</span>
+                    <span className="w-12 text-center text-xs font-bold">{guests}</span>
+                    <button
+                      type="button"
+                      onClick={() => setGuests(prev => prev + 1)}
+                      className="w-8 h-8 flex items-center justify-center border border-[var(--border-color)] text-sm font-semibold hover:border-accent"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
-                  Number of Guests
-                </label>
-                <div className="flex items-center space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => setGuests(prev => Math.max(1, prev - 1))}
-                    className="w-8 h-8 flex items-center justify-center border border-[var(--border-color)] text-sm font-semibold hover:border-accent"
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
+                    Hotel Type
+                  </label>
+                  <select
+                    value={hotelPref}
+                    onChange={(e) => setHotelPref(e.target.value)}
+                    className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-foreground font-light"
                   >
-                    -
-                  </button>
-                  <span className="w-12 text-center text-xs font-bold">{guests}</span>
-                  <button
-                    type="button"
-                    onClick={() => setGuests(prev => prev + 1)}
-                    className="w-8 h-8 flex items-center justify-center border border-[var(--border-color)] text-sm font-semibold hover:border-accent"
-                  >
-                    +
-                  </button>
+                    <option value="3-star">3 Star Hotel</option>
+                    <option value="5-star">5 Star Hotel</option>
+                    <option value="heritage">Heritage Hotel</option>
+                  </select>
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
-                  Accommodation Preference
-                </label>
-                <select
-                  value={hotelPref}
-                  onChange={(e) => setHotelPref(e.target.value)}
-                  className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-foreground font-light"
-                >
-                  <option value="heritage-luxury">Palace & Heritage Hotels (Premium)</option>
-                  <option value="luxury-5star">5-Star Luxury Resorts</option>
-                  <option value="boutique-standard">Comfort Boutique Haveli Stays</option>
-                </select>
+                <div className="space-y-2">
+                  <label className="text-[10px] uppercase tracking-wider text-foreground/60 font-medium block">
+                    Guide on demand
+                  </label>
+                  <select
+                    value={guideOnDemand}
+                    onChange={(e) => setGuideOnDemand(e.target.value)}
+                    className="w-full bg-[var(--background)] border border-[var(--border-color)] px-3 py-2 text-xs focus:outline-none focus:border-accent text-foreground font-light"
+                  >
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                  </select>
+                </div>
               </div>
             </div>
 

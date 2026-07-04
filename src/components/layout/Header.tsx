@@ -32,6 +32,31 @@ export function Header() {
   const [isMobile, setIsMobile] = React.useState(false);
   const [expandedDropdown, setExpandedDropdown] = React.useState<string | null>(null);
   const pathname = usePathname();
+  const [currentLang, setCurrentLang] = React.useState("en");
+
+  React.useEffect(() => {
+    const getLanguage = () => {
+      const match = document.cookie.match(/googtrans=\/en\/([^;]+)/);
+      if (match && match[1]) {
+        setCurrentLang(match[1]);
+      } else {
+        setCurrentLang("en");
+      }
+    };
+    setTimeout(getLanguage, 1000);
+  }, []);
+
+  const handleLanguageChange = (langCode: string) => {
+    setCurrentLang(langCode);
+    document.cookie = `googtrans=/en/${langCode}; path=/`; 
+    const select = document.querySelector(".goog-te-combo") as HTMLSelectElement;
+    if (select) {
+      select.value = langCode;
+      select.dispatchEvent(new Event("change"));
+    } else {
+      window.location.reload();
+    }
+  };
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -153,23 +178,52 @@ export function Header() {
           })}
         </nav>
 
-        {/* Call to Action */}
-        <div className="hidden lg:flex justify-end items-center space-x-4">
-          <Link href="/custom-package">
-            <Button
-              variant={isTransparent ? "outline" : "accent"}
-              size="sm"
+        {/* Desktop Language Switcher */}
+        <div className="hidden lg:flex justify-end items-center">
+          <div className="flex items-center space-x-1 bg-stone-900/40 border border-accent/20 rounded-full p-1 text-[10px] uppercase tracking-widest font-semibold">
+            <button
+              onClick={() => handleLanguageChange("en")}
               className={cn(
-                isTransparent && "text-white border-white hover:bg-accent hover:text-white"
+                "px-3 py-1 rounded-full transition-all duration-300 cursor-pointer",
+                currentLang === "en" ? "bg-accent text-white shadow-sm font-bold" : "text-white/60 hover:text-white"
               )}
             >
-              Plan Custom Trip
-            </Button>
-          </Link>
+              EN
+            </button>
+            <button
+              onClick={() => handleLanguageChange("ja")}
+              className={cn(
+                "px-3 py-1 rounded-full transition-all duration-300 cursor-pointer",
+                currentLang === "ja" ? "bg-accent text-white shadow-sm font-bold" : "text-white/60 hover:text-white"
+              )}
+            >
+              JA
+            </button>
+          </div>
         </div>
 
         {/* Mobile Toggle */}
-        <div className="flex items-center justify-end space-x-2 lg:hidden">
+        <div className="flex items-center justify-end space-x-4 lg:hidden">
+          <div className="flex items-center space-x-1 bg-stone-900/45 border border-accent/25 rounded-full p-1 text-[9px] uppercase tracking-widest font-semibold scale-90">
+            <button
+              onClick={() => handleLanguageChange("en")}
+              className={cn(
+                "px-2.5 py-0.5 rounded-full transition-all duration-300 cursor-pointer",
+                currentLang === "en" ? "bg-accent text-white font-bold" : "text-white/60 hover:text-white"
+              )}
+            >
+              EN
+            </button>
+            <button
+              onClick={() => handleLanguageChange("ja")}
+              className={cn(
+                "px-2.5 py-0.5 rounded-full transition-all duration-300 cursor-pointer",
+                currentLang === "ja" ? "bg-accent text-white font-bold" : "text-white/60 hover:text-white"
+              )}
+            >
+              JA
+            </button>
+          </div>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 focus:outline-none transition-colors text-white"
@@ -234,11 +288,6 @@ export function Header() {
               <PhoneCall size={18} className="text-accent" />
               <span>+91-95095-99502</span>
             </div>
-            <Link href="/custom-package" className="block w-full">
-              <Button variant="accent" className="w-full text-center">
-                Plan Custom Trip
-              </Button>
-            </Link>
           </div>
         </div>
       )}
