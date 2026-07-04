@@ -73,7 +73,8 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
           <select
             value={selectedDest}
             onChange={(e) => setSelectedDest(e.target.value)}
-            className="bg-transparent border-0 p-0 text-sm focus:outline-none focus:ring-0 text-foreground font-light w-full cursor-pointer"
+            className="bg-transparent bg-none border-0 p-0 text-sm focus:outline-none focus:ring-0 text-foreground font-light w-full cursor-pointer appearance-none"
+            style={{ backgroundImage: 'none' }}
           >
             <option value="" className="text-foreground bg-[var(--card-bg)]">Any Destination</option>
             {destinations.map((dest) => (
@@ -96,7 +97,8 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
           <select
             value={selectedDuration}
             onChange={(e) => setSelectedDuration(e.target.value)}
-            className="bg-transparent border-0 p-0 text-sm focus:outline-none focus:ring-0 text-foreground font-light w-full cursor-pointer"
+            className="bg-transparent bg-none border-0 p-0 text-sm focus:outline-none focus:ring-0 text-foreground font-light w-full cursor-pointer appearance-none"
+            style={{ backgroundImage: 'none' }}
           >
             <option value="" className="text-foreground bg-[var(--card-bg)]">Any Duration</option>
             <option value="short" className="text-foreground bg-[var(--card-bg)]">1-5 Days</option>
@@ -117,10 +119,10 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
 
   // ── MODERN TABBED SEARCH CAPSULE (Wanderlav Style) ──
   return (
-    <div className="w-full max-w-5xl mx-auto shadow-2xl hover:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] hover:-translate-y-1.5 transition-all duration-300 rounded-3xl md:rounded-full border border-accent/30 bg-white p-3.5 md:p-4">
-      <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-0 items-center">
+    <div className="w-full max-w-5xl mx-auto shadow-2xl hover:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.15)] hover:-translate-y-1.5 transition-all duration-300 rounded-3xl md:rounded-full border border-accent/30 bg-white p-5 md:p-4">
+      <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-0 items-center">
         {/* Field 1: Keyword search / Location */}
-        <div className="flex flex-col justify-center px-4 md:px-6 md:border-r border-stone-200">
+        <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 md:border-r border-stone-100">
           <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <MapPin size={12} className="mr-1.5 text-accent" />
             Location
@@ -130,12 +132,12 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
             placeholder="Where do you want to go?"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="bg-transparent border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-800 placeholder:text-stone-400 w-full"
+            className="bg-transparent border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 placeholder:text-stone-450 w-full"
           />
         </div>
 
         {/* Field 2: Destination Select / Date equivalent */}
-        <div className="flex flex-col justify-center px-4 md:px-6 md:border-r border-stone-200">
+        <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 md:border-r border-stone-100">
           <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <Compass size={12} className="mr-1.5 text-accent" />
             Destination
@@ -143,7 +145,13 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
           <select
             value={selectedDest}
             onChange={(e) => setSelectedDest(e.target.value)}
-            className="bg-transparent border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer"
+            className="bg-transparent bg-none border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer appearance-none"
+            style={{ 
+              backgroundImage: 'none', 
+              appearance: 'none', 
+              WebkitAppearance: 'none', 
+              MozAppearance: 'none' 
+            }}
           >
             <option value="">Any Destination</option>
             {destinations.map((dest) => (
@@ -155,7 +163,7 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
         </div>
 
         {/* Field 3: Duration / People equivalent */}
-        <div className="flex flex-col justify-center px-4 md:px-6">
+        <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 border-stone-100">
           <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <Calendar size={12} className="mr-1.5 text-accent" />
             Duration
@@ -163,7 +171,13 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
           <select
             value={selectedDuration}
             onChange={(e) => setSelectedDuration(e.target.value)}
-            className="bg-transparent border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer"
+            className="bg-transparent bg-none border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer appearance-none"
+            style={{ 
+              backgroundImage: 'none', 
+              appearance: 'none', 
+              WebkitAppearance: 'none', 
+              MozAppearance: 'none' 
+            }}
           >
             <option value="">Any Duration</option>
             <option value="short">1-5 Days</option>
@@ -173,7 +187,7 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
         </div>
 
         {/* Submit action */}
-        <div className="flex items-center justify-end px-4 md:pr-2">
+        <div className="flex items-center justify-end px-4 md:pr-2 pt-4 md:pt-0">
           <Button
             type="submit"
             className="w-full md:w-auto md:px-10 py-3.5 bg-stone-900 hover:bg-stone-800 text-white rounded-full shadow-md transition-all font-bold text-xs uppercase tracking-wider cursor-pointer"

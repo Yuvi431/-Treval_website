@@ -98,7 +98,7 @@ export function Header() {
     return (
       <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white shadow-md border-b border-stone-200">
         {/* Top utility row */}
-        <div className="bg-[#0A2240] text-white text-[10px] uppercase tracking-wider py-2 px-6 md:px-12 flex justify-between items-center">
+        <div className="bg-[#0A2240] text-white text-xs uppercase tracking-wider py-2 px-6 md:px-12 flex justify-between items-center">
           <div className="flex items-center space-x-6">
             <span className="flex items-center space-x-1.5 font-bold text-accent">
               <PhoneCall size={12} />
@@ -111,16 +111,16 @@ export function Header() {
             {/* Design switcher */}
             <button
               onClick={toggleDesignVersion}
-              className="bg-accent hover:bg-accent-hover text-white text-[9px] font-extrabold px-3 py-1 rounded-full cursor-pointer transition-colors"
+              className="bg-accent hover:bg-accent-hover text-white text-[11px] font-extrabold px-3 py-1 rounded-full cursor-pointer transition-colors"
             >
               Classic UI
             </button>
             {/* Language switcher */}
-            <div className="flex items-center space-x-1 bg-white/10 rounded-full p-0.5 text-[9px] font-bold">
+            <div className="flex items-center space-x-1 bg-white/10 rounded-full p-0.5 text-[11px] font-bold">
               <button
                 onClick={() => handleLanguageChange("en")}
                 className={cn(
-                  "px-2 py-0.5 rounded-full cursor-pointer transition-all",
+                  "px-2.5 py-0.5 rounded-full cursor-pointer transition-all",
                   currentLang === "en" ? "bg-accent text-white" : "text-white/60 hover:text-white"
                 )}
               >
@@ -129,7 +129,7 @@ export function Header() {
               <button
                 onClick={() => handleLanguageChange("ja")}
                 className={cn(
-                  "px-2 py-0.5 rounded-full cursor-pointer transition-all",
+                  "px-2.5 py-0.5 rounded-full cursor-pointer transition-all",
                   currentLang === "ja" ? "bg-accent text-white" : "text-white/60 hover:text-white"
                 )}
               >
@@ -170,7 +170,7 @@ export function Header() {
                   <div key={item.label} className="relative group py-2">
                     <button
                       className={cn(
-                        "text-[11px] uppercase tracking-wider font-bold transition-colors flex items-center cursor-pointer",
+                        "text-[13px] xl:text-[14px] uppercase tracking-wider font-bold transition-colors flex items-center gap-1 cursor-pointer",
                         isAnyChildActive ? "text-accent" : "text-stone-700 hover:text-accent"
                       )}
                     >
@@ -182,7 +182,7 @@ export function Header() {
                           key={child.href}
                           href={child.href}
                           className={cn(
-                            "px-4 py-2.5 text-[11px] uppercase tracking-wider font-semibold text-stone-700 hover:bg-stone-50 hover:text-accent",
+                            "px-4 py-2.5 text-[12px] xl:text-[13px] uppercase tracking-wider font-semibold text-stone-700 hover:bg-stone-50 hover:text-accent",
                             pathname === child.href && "text-accent bg-accent/5"
                           )}
                         >
@@ -200,7 +200,7 @@ export function Header() {
                   key={item.href}
                   href={item.href || "#"}
                   className={cn(
-                    "text-[11px] uppercase tracking-wider font-bold transition-colors py-2",
+                    "text-[13px] xl:text-[14px] uppercase tracking-wider font-bold transition-colors py-2",
                     isActive ? "text-accent" : "text-stone-700 hover:text-accent"
                   )}
                 >
@@ -226,16 +226,50 @@ export function Header() {
         {mobileMenuOpen && (
           <div className="fixed inset-x-0 top-[104px] z-40 bg-white border-b border-stone-200 shadow-2xl lg:hidden flex flex-col px-6 py-6 space-y-4 max-h-[calc(100vh-104px)] overflow-y-auto">
             <div className="flex flex-col space-y-4">
-              {NAVIGATION_ITEMS.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href || "#"}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-xs uppercase tracking-wider font-bold text-stone-800 hover:text-accent"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAVIGATION_ITEMS.map((item) => {
+                if (item.children) {
+                  const isOpen = expandedDropdown === item.label;
+                  return (
+                    <div key={item.label} className="space-y-2">
+                      <button
+                        onClick={() => setExpandedDropdown(isOpen ? null : item.label)}
+                        className="w-full flex items-center justify-between text-xs uppercase tracking-wider font-bold text-stone-800 hover:text-accent py-1 text-left cursor-pointer"
+                      >
+                        <span>{item.label}</span>
+                        <span className="text-[9px]">{isOpen ? "▲" : "▼"}</span>
+                      </button>
+                      <div className={cn(
+                        "overflow-hidden transition-all duration-300 ease-in-out",
+                        isOpen ? "max-h-96 opacity-100 mt-2" : "max-h-0 opacity-0"
+                      )}>
+                        <div className="flex flex-col space-y-3 pl-3 border-l border-stone-200 pt-2 pb-1">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="text-xs uppercase tracking-wider font-semibold text-stone-600 hover:text-accent"
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href || "#"}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="text-xs uppercase tracking-wider font-bold text-stone-800 hover:text-accent"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         )}
@@ -284,7 +318,7 @@ export function Header() {
                 <div key={item.label} className="relative group py-2">
                   <button
                     className={cn(
-                      "text-sm uppercase tracking-widest transition-colors font-medium flex items-center cursor-pointer",
+                      "text-sm uppercase tracking-widest transition-colors font-medium flex items-center gap-1 cursor-pointer",
                       isAnyChildActive ? "text-accent font-semibold" : "text-white/90 hover:text-accent"
                     )}
                   >

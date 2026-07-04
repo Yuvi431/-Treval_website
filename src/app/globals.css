@@ -218,3 +218,14 @@ iframe.skiptranslate,
   background: #020617 !important;
 }
 
+/* Strip default select dropdown arrow globally across all browsers */
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+}
+select::-ms-expand {
+  display: none !important;
+}
+

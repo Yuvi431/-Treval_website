@@ -28,6 +28,19 @@ interface HomeClientProps {
 
 export function HomeClient({ packages, destinations, testimonials, faqs, blogs }: HomeClientProps) {
   const { designVersion } = useDesign();
+  const howItWorksRef = React.useRef<HTMLDivElement>(null);
+
+  const scrollHowItWorks = (direction: "left" | "right") => {
+    if (howItWorksRef.current) {
+      const container = howItWorksRef.current;
+      const scrollAmount = container.clientWidth * 0.8;
+      if (direction === "left") {
+        container.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+      } else {
+        container.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      }
+    }
+  };
 
   // Format destinations for the hero dropdown search
   const heroDestinations = destinations.map((d) => ({
@@ -333,37 +346,34 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
     <div className="flex flex-col bg-stone-50 text-foreground font-modern">
       
       {/* 1. Modern Hero Swiper Backdrop Section */}
-      <section className="relative min-h-[85vh] flex items-center justify-start bg-stone-100 py-20 px-6 -mt-[104px] overflow-hidden">
+      <section className="relative min-h-[85vh] flex items-center justify-center bg-stone-100 py-20 px-6 -mt-[104px] overflow-hidden">
         {/* Dynamic backdrop slider/visual overlay - light/warm gradient */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#FAF9F6]/45 via-[#FAF9F6]/15 to-transparent z-10" />
         <HeroSlideshow />
 
-        <div className="relative z-20 max-w-5xl mx-auto w-full text-left space-y-6 pt-32 pb-20 px-6">
+        <div className="relative z-20 max-w-xl w-full text-left space-y-6 p-8 md:p-10 bg-white/40 backdrop-blur-md border border-white/30 rounded-3xl shadow-xl mx-auto mt-20">
           <div className="inline-block bg-accent text-white text-xs uppercase tracking-[0.2em] px-5 py-2 font-extrabold rounded-full shadow-md">
             Royal Indian Heritage
           </div>
-          <h1 className="font-modern-serif text-4xl md:text-7xl font-extrabold text-stone-900 leading-tight tracking-tight max-w-2xl">
+          <h1 className="font-modern-serif text-4xl md:text-5xl font-extrabold text-stone-900 leading-tight tracking-tight">
             Discover Royal <br />
             Rajasthan & India
           </h1>
-          <p className="text-sm md:text-base text-stone-800 max-w-lg font-medium leading-relaxed">
+          <p className="text-sm text-stone-850 font-medium leading-relaxed">
             Experience bespoke luxury tours, Thar desert camel safaris, and custom itineraries curated by Marudhar Tours India. Tailored entirely to your choices.
           </p>
           <div className="flex items-center gap-4 pt-2">
             <Link href="/packages">
-              <button className="bg-stone-900 hover:bg-stone-800 text-white font-extrabold py-3.5 px-8 rounded-full shadow-md transition-all text-xs uppercase tracking-wider cursor-pointer">
+              <button className="bg-stone-900 hover:bg-stone-850 text-white font-extrabold py-3.5 px-8 rounded-full shadow-md transition-all text-xs uppercase tracking-wider cursor-pointer">
                 Explore Now
               </button>
             </Link>
-            <button className="w-12 h-12 bg-white text-stone-900 rounded-full flex items-center justify-center shadow-md hover:bg-stone-50 transition-all cursor-pointer border border-stone-200">
-              <span className="ml-1 text-xs">▶</span>
-            </button>
           </div>
         </div>
       </section>
 
       {/* Overlapping Hero Search Capsule Card */}
-      <div className="relative z-30 max-w-5xl mx-auto w-full px-6 -mt-20 md:-mt-24">
+      <div className="relative z-30 max-w-5xl mx-auto w-full px-6 mt-8 md:-mt-24">
         <HeroSearch destinations={heroDestinations} />
       </div>
 
@@ -426,12 +436,21 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
       </section>
 
       {/* 3. Redesigned Why Choose Us Section */}
-      <section className="bg-primary text-white py-20 px-6 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -left-24 -bottom-24 w-96 h-96 bg-orange-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <section className="relative bg-[#FAF9F6] text-stone-800 py-20 px-6 overflow-hidden border-y border-stone-200">
+        {/* Palace landscape background image with soft fade */}
+        <div className="absolute inset-0 w-full h-full opacity-[0.14] pointer-events-none select-none z-0">
+          <Image
+            src="https://images.unsplash.com/photo-1599661046289-e31897846e41?q=80&w=1600"
+            alt="Amber Fort Palace Jaipur background"
+            fill
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6] via-transparent to-[#FAF9F6]" />
+        </div>
+
+        <div className="relative z-10 max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           
-          <div className="lg:col-span-5 relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-4 border-orange-500 p-1 bg-stone-100/10 shadow-xl">
+          <div className="lg:col-span-5 relative aspect-[4/3] w-full overflow-hidden rounded-2xl border-4 border-orange-500 p-1 bg-white shadow-xl">
             <div className="relative w-full h-full overflow-hidden rounded-xl">
               <Image
                 src="https://images.unsplash.com/photo-1542401886-65d6c61db217?q=80&w=1200"
@@ -450,15 +469,15 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
             <div className="space-y-4">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-                <span className="text-[10px] tracking-[0.4em] uppercase text-orange-500 font-bold block">
+                <span className="text-[10px] tracking-[0.4em] uppercase text-orange-600 font-bold block">
                   the marudhar advantage
                 </span>
               </div>
-              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold !text-orange-500 leading-tight">
+              <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold !text-stone-900 leading-tight">
                 Why Choose Marudhar Tours India?
               </h2>
-              <p className="text-sm md:text-base text-white/80 font-light leading-relaxed max-w-2xl">
-                We design <strong className="font-semibold text-orange-500">custom tours tailored to your needs</strong>, providing <strong className="font-semibold text-white">private tour guides</strong>, <strong className="font-semibold text-white">fully vetted luxury transport cabs</strong>, and <strong className="font-semibold text-orange-500">24/7 dedicated assistance</strong>.
+              <p className="text-sm md:text-base text-stone-700 font-medium leading-relaxed max-w-2xl">
+                We design <strong className="font-semibold text-orange-600">custom tours tailored to your needs</strong>, providing <strong className="font-semibold text-stone-900">private tour guides</strong>, <strong className="font-semibold text-stone-900">fully vetted luxury transport cabs</strong>, and <strong className="font-semibold text-orange-600">24/7 dedicated assistance</strong>.
               </p>
             </div>
 
@@ -471,16 +490,16 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
               ].map((val, idx) => (
                 <div 
                   key={idx} 
-                  className="flex gap-4 p-5 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-sm shadow-sm hover:shadow-md hover:bg-white/[0.07] hover:border-orange-500/40 transition-all duration-300 transform hover:-translate-y-1 group"
+                  className="flex gap-4 p-5 rounded-2xl bg-white border border-stone-200/80 shadow-sm hover:shadow-md hover:border-orange-500/25 transition-all duration-300 transform hover:-translate-y-1 group"
                 >
-                  <div className="w-10 h-10 shrink-0 bg-white/10 rounded-full border border-white/20 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
+                  <div className="w-10 h-10 shrink-0 bg-orange-500/10 rounded-full border border-orange-500/20 flex items-center justify-center text-orange-600 group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
                     <val.icon size={18} />
                   </div>
                   <div className="space-y-1">
-                    <h4 className="font-modern-serif text-xs font-bold !text-orange-500 uppercase tracking-wider group-hover:!text-orange-400 transition-colors">
+                    <h4 className="font-modern-serif text-xs font-bold !text-stone-900 uppercase tracking-wider group-hover:!text-orange-600 transition-colors">
                       {val.title}
                     </h4>
-                    <p className="text-[11px] text-white/70 leading-relaxed font-light">
+                    <p className="text-[11px] text-stone-600 leading-relaxed font-semibold">
                       {val.desc}
                     </p>
                   </div>
@@ -515,6 +534,95 @@ export function HomeClient({ packages, destinations, testimonials, faqs, blogs }
           {packages.slice(0, 3).map((pkg) => (
             <PackageCard key={pkg.id} pkg={pkg} />
           ))}
+        </div>
+      </section>
+ 
+      {/* 4.5 How It Works Section */}
+      <section className="py-20 px-6 bg-white border-y border-stone-200">
+        <div className="max-w-[1400px] mx-auto w-full">
+          <div className="text-center mb-16 space-y-3">
+            <span className="text-[10px] tracking-[0.4em] uppercase text-orange-500 font-bold block">
+              Seamless Bespoke Planning
+            </span>
+            <h2 className="font-modern-serif text-2xl md:text-4xl font-extrabold !text-stone-800 tracking-wide">
+              How It Works
+            </h2>
+            <div className="w-12 h-1 bg-orange-500 mx-auto rounded-full mt-3" />
+          </div>
+
+          <div 
+            ref={howItWorksRef}
+            className="flex overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] md:grid md:grid-cols-5 gap-6 pb-4 md:pb-0"
+          >
+            {[
+              {
+                step: "01",
+                title: "Tell Us Your Style",
+                desc: "Share your dates, interests, and budget through a quick enquiry — takes under two minutes.",
+                icon: ClipboardList,
+              },
+              {
+                step: "02",
+                title: "Custom Itinerary",
+                desc: "Our team builds a day-by-day plan suited to your pace, group size, and interests, usually within 24 hours.",
+                icon: Map,
+              },
+              {
+                step: "03",
+                title: "Refine It Together",
+                desc: "Swap a stop, add an experience, adjust the budget — we revise until it's right.",
+                icon: Sliders,
+              },
+              {
+                step: "04",
+                title: "Confirm & Book",
+                desc: "Once you're happy, confirm with a simple booking process and transparent payment terms.",
+                icon: CreditCard,
+              },
+              {
+                step: "05",
+                title: "Travel Supported",
+                desc: "From airport pickup to the final drop-off, your dedicated contact is available throughout the trip.",
+                icon: HeartHandshake,
+              },
+            ].map((val, idx) => (
+              <div
+                key={idx}
+                className="bg-white border border-stone-200/80 p-6 rounded-2xl flex flex-col items-center text-center space-y-5 group hover:-translate-y-2 hover:shadow-lg hover:border-orange-500/20 transition-all duration-300 relative overflow-hidden min-w-[260px] md:min-w-0 snap-center"
+              >
+                <div className="absolute top-0 right-0 w-14 h-14 bg-orange-500/5 rounded-bl-full flex items-start justify-end p-3">
+                  <span className="font-modern text-[11px] font-bold text-orange-500">{val.step}</span>
+                </div>
+                <div className="w-14 h-14 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                  <val.icon size={22} />
+                </div>
+                <h3 className="font-modern-serif text-sm font-bold !text-stone-800 uppercase tracking-wide">
+                  {val.title}
+                </h3>
+                <p className="text-[11px] text-stone-500 leading-relaxed font-light">
+                  {val.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Left/Right buttons for mobile layout */}
+          <div className="flex md:hidden justify-center gap-4 mt-6">
+            <button
+              onClick={() => scrollHowItWorks("left")}
+              className="w-10 h-10 rounded-full border border-stone-300 bg-white flex items-center justify-center text-stone-600 active:bg-stone-100 shadow-sm transition-colors cursor-pointer"
+              aria-label="Scroll left"
+            >
+              <ChevronLeft size={20} />
+            </button>
+            <button
+              onClick={() => scrollHowItWorks("right")}
+              className="w-10 h-10 rounded-full border border-stone-300 bg-white flex items-center justify-center text-stone-600 active:bg-stone-100 shadow-sm transition-colors cursor-pointer"
+              aria-label="Scroll right"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </div>
         </div>
       </section>
 
