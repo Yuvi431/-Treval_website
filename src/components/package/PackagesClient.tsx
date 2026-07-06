@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, RotateCcw, SlidersHorizontal, ArrowUpDown } from "lucide-react";
+import { Search, RotateCcw, SlidersHorizontal, ArrowUpDown, Download, FileText } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TravelPackage, Destination } from "@/lib/api";
 import { PackageCard } from "./PackageCard";
@@ -20,6 +20,155 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
   const [selectedCat, setSelectedCat] = React.useState("");
   const [durationFilter, setDurationFilter] = React.useState("");
   const [sortBy, setSortBy] = React.useState("featured");
+  const [isDownloading, setIsDownloading] = React.useState(false);
+
+  const handleDownloadPDF = async () => {
+    setIsDownloading(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4",
+      });
+
+      // Colors
+      const primaryColor = [10, 34, 64]; // #0A2240
+      const accentColor = [98, 2, 28]; // #62021c
+      const textColor = [51, 51, 51]; // #333333
+
+      let y = 25;
+      const margin = 20;
+      const contentWidth = 170; // 210 - 20*2
+      const pageHeight = 297;
+
+      const checkPageOverflow = (heightNeeded: number) => {
+        if (y + heightNeeded > pageHeight - margin) {
+          doc.addPage();
+          y = margin + 5;
+        }
+      };
+
+      const addHeading1 = (text: string) => {
+        checkPageOverflow(15);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(24);
+        doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+        doc.text(text, margin, y);
+        y += 12;
+      };
+
+      const addHeading2 = (text: string) => {
+        checkPageOverflow(12);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+        doc.text(text, margin, y);
+        y += 8;
+      };
+
+      const addHeading3 = (text: string) => {
+        checkPageOverflow(10);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+        doc.text(text, margin, y);
+        y += 6;
+      };
+
+      const addParagraph = (text: string) => {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.5);
+        doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+        const lines = doc.splitTextToSize(text, contentWidth);
+        const heightNeeded = lines.length * 5;
+        checkPageOverflow(heightNeeded + 4);
+        doc.text(lines, margin, y, { align: "justify", maxWidth: contentWidth });
+        y += heightNeeded + 4;
+      };
+
+      const addBullet = (boldPrefix: string, text: string) => {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10.5);
+        doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+        
+        const fullText = boldPrefix ? `•  ${boldPrefix}: ${text}` : `•  ${text}`;
+        const lines = doc.splitTextToSize(fullText, contentWidth - 8);
+        const heightNeeded = lines.length * 5;
+        checkPageOverflow(heightNeeded + 3);
+
+        if (boldPrefix) {
+          doc.setFont("helvetica", "bold");
+          doc.text(`•  ${boldPrefix}:`, margin, y);
+          doc.setFont("helvetica", "normal");
+          // Calculate width of prefix to offset the rest of the text
+          const prefixWidth = doc.getTextWidth(`•  ${boldPrefix}: `);
+          const remainingTextLines = doc.splitTextToSize(text, contentWidth - 8 - prefixWidth);
+          doc.text(remainingTextLines, margin + prefixWidth, y, { maxWidth: contentWidth - 8 - prefixWidth });
+        } else {
+          doc.text(lines, margin, y, { maxWidth: contentWidth - 8 });
+        }
+        
+        y += heightNeeded + 3;
+      };
+
+      // Document Generation
+      addHeading1("Rajasthan Travel Guide");
+      addParagraph("Rajasthan is one of India’s most beautiful travel destinations, known for royal forts, palaces, desert safaris, colorful markets, heritage hotels, traditional food, folk music, and warm hospitality.");
+      
+      y += 4;
+      addHeading2("Best Time To Visit");
+      addParagraph("October to March is the best time to visit Rajasthan because the weather is comfortable for sightseeing, road trips, desert activities, and photography.");
+
+      y += 4;
+      addHeading2("Top Places To Visit");
+      
+      addHeading3("Jaipur");
+      addParagraph("Known as the Pink City. Visit Amber Fort, Hawa Mahal, City Palace, Jantar Mantar, Jal Mahal, Nahargarh Fort, and local bazaars.");
+
+      addHeading3("Jodhpur");
+      addParagraph("Known as the Blue City. Visit Mehrangarh Fort, Jaswant Thada, Umaid Bhawan Palace, Clock Tower Market, and old blue streets.");
+
+      addHeading3("Udaipur");
+      addParagraph("Known as the City of Lakes. Visit City Palace, Lake Pichola, Fateh Sagar Lake, Jag Mandir, Saheliyon Ki Bari, and Monsoon Palace.");
+
+      addHeading3("Jaisalmer");
+      addParagraph("Known as the Golden City. Visit Jaisalmer Fort, Patwon Ki Haveli, Gadisar Lake, Sam Sand Dunes, desert camp, camel safari, and folk dance shows.");
+
+      addHeading3("Bikaner");
+      addParagraph("Known as Camel Country. Visit Junagarh Fort, Karni Mata Temple, Camel Research Centre, Rampuria Havelis, and local markets.");
+
+      y += 4;
+      addHeading2("Popular Tour Routes");
+      addBullet("Golden Triangle", "Delhi – Agra – Jaipur");
+      addBullet("Rajasthan Heritage Tour", "Jaipur – Jodhpur – Udaipur");
+      addBullet("Desert Tour", "Jaipur – Bikaner – Jaisalmer – Jodhpur");
+      addBullet("Culture Tour", "Delhi – Agra – Jaipur – Khajuraho – Varanasi");
+
+      y += 4;
+      addHeading2("Services");
+      addParagraph("Private car, hotel booking, guide service, desert safari, airport pickup, customized itinerary, family tours, honeymoon tours, group tours, and heritage tours.");
+
+      y += 4;
+      addHeading2("Important Note");
+      addParagraph("All services are chargeable and will be provided only as per the confirmed package. No service is complimentary unless clearly mentioned in the inclusions.");
+
+      y += 4;
+      addHeading2("Travel Tips");
+      addParagraph("Carry comfortable shoes, sunscreen, sunglasses, light clothes for day, warm clothes for winter nights, and book hotels/desert camps in advance during peak season.");
+
+      y += 4;
+      addHeading2("Plan Your Trip");
+      addParagraph("Rajasthan is perfect for travelers who want heritage, culture, desert, luxury, photography, shopping, and royal Indian experiences in one journey.");
+
+      // Save Document
+      doc.save("Rajasthan_Travel_Guide.pdf");
+    } catch (error) {
+      console.error("Failed to generate PDF:", error);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
 
   // Read URL search params on mount
   React.useEffect(() => {
@@ -204,6 +353,25 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
               </label>
             ))}
           </div>
+        </div>
+
+        {/* PDF Download Section */}
+        <div className="pt-6 border-t border-stone-200 space-y-4">
+          <div className="flex items-center space-x-2 text-accent">
+            <FileText size={18} />
+            <h4 className="text-[10px] uppercase tracking-wider font-bold">Offline Guide</h4>
+          </div>
+          <p className="text-[11px] text-foreground/70 font-light leading-relaxed">
+            Get the complete Rajasthan Travel Guide PDF for offline reading during your trip.
+          </p>
+          <Button
+            onClick={handleDownloadPDF}
+            disabled={isDownloading}
+            className="w-full flex items-center justify-center space-x-2 bg-[#0A2240] hover:bg-[#123057] text-white text-xs py-2.5 px-4 rounded-lg cursor-pointer transition-colors shadow-sm disabled:bg-stone-300"
+          >
+            <Download size={13} className={isDownloading ? "animate-pulse" : ""} />
+            <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
+          </Button>
         </div>
       </aside>
 
