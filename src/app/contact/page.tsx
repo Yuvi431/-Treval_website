@@ -1,24 +1,35 @@
 import type { Metadata } from "next";
 import { Mail, Phone, MapPin, MessageCircle, Clock, Globe } from "lucide-react";
-// Icons used in office details card
 import { ContactForm } from "@/components/contact/ContactForm";
+import { getSiteSettings } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "Contact Our Luxury Travel Specialists",
-  description: "Connect with our luxury travel to begin planning your bespoke vacation or private safari.",
-  alternates: {
-    canonical: "/contact",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: `Contact Us | ${settings.seo_title || "Marudhar Tours India"}`,
+    description: settings.seo_description || "Connect with our luxury travel specialists to plan your vacation.",
+    alternates: {
+      canonical: "/contact",
+    },
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
+  const address = settings.physical_address || "P No2, Kamal Gatta Colony, Talkatora Road,\nJaipur, Rajasthan — 302002";
+  const addressLines = address.split("\n");
+  const whatsappNumber = settings.whatsapp_number || "919509599502";
+  const phoneNumber = settings.phone_number || "+91 95095 99502";
+  const contactEmail = settings.contact_email || "sonusingh1985@gmail.com";
+  const mapEmbedUrl = settings.map_embed_url || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d889.2806866249015!2d75.8253116696275!3d26.931322894201944!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db14f38d0d77b%3A0x39de143d5c60f180!2sPrity%20Guest%20House!5e0!3m2!1sen!2sin!4v1782444377706!5m2!1sen!2sin";
+
   return (
     <div className="flex flex-col">
 
       {/* ── Map (top) ── */}
       <div className="w-full h-72 md:h-[400px]">
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d889.2806866249015!2d75.8253116696275!3d26.931322894201944!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396db14f38d0d77b%3A0x39de143d5c60f180!2sPrity%20Guest%20House!5e0!3m2!1sen!2sin!4v1782444377706!5m2!1sen!2sin"
+          src={mapEmbedUrl}
           className="w-full h-full border-0"
           allowFullScreen
           loading="lazy"
@@ -61,7 +72,12 @@ export default function ContactPage() {
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-foreground/50 font-semibold mb-0.5">Address</p>
                     <p className="text-xs text-foreground/80 font-light leading-relaxed">
-                      P No2, Kamal Gatta Colony, Talkatora Road,<br />Jaipur, Rajasthan — 302002
+                      {addressLines.map((line, idx) => (
+                        <span key={idx}>
+                          {line}
+                          {idx < addressLines.length - 1 && <br />}
+                        </span>
+                      ))}
                     </p>
                   </div>
                 </div>
@@ -71,8 +87,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-foreground/50 font-semibold mb-0.5">Phone</p>
-                    <a href="tel:+919509599502" className="text-xs text-foreground/80 font-light hover:text-accent transition-colors">
-                      +91 95095 99502
+                    <a href={`tel:${phoneNumber.replace(/\s+/g, '')}`} className="text-xs text-foreground/80 font-light hover:text-accent transition-colors">
+                      {phoneNumber}
                     </a>
                   </div>
                 </div>
@@ -82,8 +98,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-[10px] uppercase tracking-widest text-foreground/50 font-semibold mb-0.5">Email</p>
-                    <a href="mailto:sonusingh1985@gmail.com" className="text-xs text-foreground/80 font-light hover:text-accent transition-colors">
-                      sonusingh1985@gmail.com
+                    <a href={`mailto:${contactEmail}`} className="text-xs text-foreground/80 font-light hover:text-accent transition-colors">
+                      {contactEmail}
                     </a>
                   </div>
                 </div>
@@ -110,7 +126,7 @@ export default function ContactPage() {
                 Prefer to connect instantly? Chat directly with one of our online via WhatsApp — typically responds within minutes.
               </p>
               <a
-                href="https://wa.me/919509599502"
+                href={`https://wa.me/${whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block relative z-10"
@@ -125,9 +141,6 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
-
-
-
     </div>
   );
 }

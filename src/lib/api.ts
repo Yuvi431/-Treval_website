@@ -886,23 +886,99 @@ async function fetchFromWP<T>(endpoint: string, tags?: string[]): Promise<T> {
   return res.json();
 }
 
+export interface SiteSettings {
+  hero_title: string;
+  hero_subtitle: string;
+  hero_cta_text: string;
+  hero_secondary_cta_text: string;
+  whatsapp_number: string;
+  phone_number: string;
+  contact_email: string;
+  physical_address: string;
+  map_embed_url: string;
+  facebook_url: string;
+  instagram_url: string;
+  twitter_url: string;
+  about_title: string;
+  about_text: string;
+  seo_title: string;
+  seo_description: string;
+}
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  hero_title: "Discover Royal Rajasthan & India",
+  hero_subtitle: "Experience bespoke luxury tours, Thar desert camel safaris, and custom itineraries curated by Marudhar Tours India. Tailored entirely to your choices.",
+  hero_cta_text: "Explore Packages",
+  hero_secondary_cta_text: "Custom Package",
+  whatsapp_number: "919509599502",
+  phone_number: "+91 95095 99502",
+  contact_email: "sonusingh1985@gmail.com",
+  physical_address: "Marudhar Tours India\nMain Market, Near Railway Station,\nJodhpur, Rajasthan, India",
+  map_embed_url: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3577.625345799986!2d73.02450377610667!3d26.273860587637827!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39418c30ab9bbf79%3A0x6b3017a5be5e6fc!2sMarudhar%20Tours%20India!5e0!3m2!1sen!2sin!4v1718876400000!5m2!1sen!2sin",
+  facebook_url: "https://facebook.com/marudhartoursindia",
+  instagram_url: "https://instagram.com/marudhartoursindia",
+  twitter_url: "https://twitter.com/marudhartours",
+  about_title: "Why Travelers Choose Marudhar Tours India",
+  about_text: "We've spent over a decade learning Rajasthan's back roads, festival calendars, and best-kept rooftop views — so your trip runs smoothly and feels personal, not packaged.",
+  seo_title: "Marudhar Tours India - Luxury Custom India Tour Packages",
+  seo_description: "Bespoke luxury tour packages and private custom itineraries across India for travelers from the USA, UK, Japan, Switzerland, France, and Italy. Discover Rajasthan, Taj Mahal, Varanasi, and hidden gems with native expert guides."
+};
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  try {
+    if (WP_API_URL) {
+      const data = await fetchFromWP<any[]>("site-setting", ["site-settings"]);
+      if (data && data.length > 0) {
+        const item = data[0];
+        const meta = item.meta || {};
+        return {
+          hero_title: meta.hero_title || DEFAULT_SITE_SETTINGS.hero_title,
+          hero_subtitle: meta.hero_subtitle || DEFAULT_SITE_SETTINGS.hero_subtitle,
+          hero_cta_text: meta.hero_cta_text || DEFAULT_SITE_SETTINGS.hero_cta_text,
+          hero_secondary_cta_text: meta.hero_secondary_cta_text || DEFAULT_SITE_SETTINGS.hero_secondary_cta_text,
+          whatsapp_number: meta.whatsapp_number || DEFAULT_SITE_SETTINGS.whatsapp_number,
+          phone_number: meta.phone_number || DEFAULT_SITE_SETTINGS.phone_number,
+          contact_email: meta.contact_email || DEFAULT_SITE_SETTINGS.contact_email,
+          physical_address: meta.physical_address || DEFAULT_SITE_SETTINGS.physical_address,
+          map_embed_url: meta.map_embed_url || DEFAULT_SITE_SETTINGS.map_embed_url,
+          facebook_url: meta.facebook_url || DEFAULT_SITE_SETTINGS.facebook_url,
+          instagram_url: meta.instagram_url || DEFAULT_SITE_SETTINGS.instagram_url,
+          twitter_url: meta.twitter_url || DEFAULT_SITE_SETTINGS.twitter_url,
+          about_title: meta.about_title || DEFAULT_SITE_SETTINGS.about_title,
+          about_text: meta.about_text || DEFAULT_SITE_SETTINGS.about_text,
+          seo_title: meta.seo_title || DEFAULT_SITE_SETTINGS.seo_title,
+          seo_description: meta.seo_description || DEFAULT_SITE_SETTINGS.seo_description,
+        };
+      }
+    }
+  } catch (error) {
+    console.warn("getSiteSettings: Failed fetching from WP. Falling back to default settings.", error);
+  }
+  return DEFAULT_SITE_SETTINGS;
+}
+
 export async function getDestinations(): Promise<Destination[]> {
   try {
     let destinations: Destination[] = [];
-    if (GOOGLE_SHEET_API) {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>("destination", ["destinations"]);
+        destinations = data.map(item => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          content: item.content,
+          excerpt: item.excerpt,
+          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url || item.featured_media_url,
+          meta: item.meta || { gallery: [], popular_attractions: [], best_time_to_visit: "", travel_tips: [] }
+        }));
+      } catch (wpErr) {
+        console.warn("getDestinations: Failed fetching from WP API. Trying sheets...", wpErr);
+      }
+    }
+    if (destinations.length === 0 && GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       destinations = data.destinations || [];
-    } else if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>("destination", ["destinations"]);
-      destinations = data.map(item => ({
-        id: item.id,
-        slug: item.slug,
-        title: item.title,
-        content: item.content,
-        excerpt: item.excerpt,
-        featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url || item.featured_media_url,
-        meta: item.meta || { gallery: [], popular_attractions: [], best_time_to_visit: "", travel_tips: [] }
-      }));
     }
 
     if (destinations.length === 0) {
@@ -923,25 +999,29 @@ export async function getDestinations(): Promise<Destination[]> {
 
 export async function getDestinationBySlug(slug: string): Promise<Destination | null> {
   try {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>(`destination?slug=${slug}`, [`destination-${slug}`]);
+        if (data.length) {
+          const item = data[0];
+          return {
+            id: item.id,
+            slug: item.slug,
+            title: item.title,
+            content: item.content,
+            excerpt: item.excerpt,
+            featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
+            meta: item.meta
+          };
+        }
+      } catch (wpErr) {
+        console.warn(`getDestinationBySlug(${slug}): Failed fetching from WP. Trying sheets...`, wpErr);
+      }
+    }
     if (GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       const found = data.destinations.find(d => d.slug === slug);
       if (found) return found;
-    }
-    if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>(`destination?slug=${slug}`, [`destination-${slug}`]);
-      if (data.length) {
-        const item = data[0];
-        return {
-          id: item.id,
-          slug: item.slug,
-          title: item.title,
-          content: item.content,
-          excerpt: item.excerpt,
-          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
-          meta: item.meta
-        };
-      }
     }
     return MOCK_DESTINATIONS.find(d => d.slug === slug) || null;
   } catch (error) {
@@ -953,21 +1033,26 @@ export async function getDestinationBySlug(slug: string): Promise<Destination | 
 export async function getTravelPackages(): Promise<TravelPackage[]> {
   try {
     let packages: TravelPackage[] = [];
-    if (GOOGLE_SHEET_API) {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>("travel-package", ["packages"]);
+        packages = data.map(item => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          content: item.content,
+          excerpt: item.excerpt,
+          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url || item.featured_media_url,
+          categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
+          meta: item.meta
+        }));
+      } catch (wpErr) {
+        console.warn("getTravelPackages: Failed fetching from WP API. Trying sheets...", wpErr);
+      }
+    }
+    if (packages.length === 0 && GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       packages = data.packages || [];
-    } else if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>("travel-package", ["packages"]);
-      packages = data.map(item => ({
-        id: item.id,
-        slug: item.slug,
-        title: item.title,
-        content: item.content,
-        excerpt: item.excerpt,
-        featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url || item.featured_media_url,
-        categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
-        meta: item.meta
-      }));
     }
 
     if (packages.length === 0) {
@@ -988,26 +1073,30 @@ export async function getTravelPackages(): Promise<TravelPackage[]> {
 
 export async function getTravelPackageBySlug(slug: string): Promise<TravelPackage | null> {
   try {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>(`travel-package?slug=${slug}`, [`package-${slug}`]);
+        if (data.length) {
+          const item = data[0];
+          return {
+            id: item.id,
+            slug: item.slug,
+            title: item.title,
+            content: item.content,
+            excerpt: item.excerpt,
+            featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
+            categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
+            meta: item.meta
+          };
+        }
+      } catch (wpErr) {
+        console.warn(`getTravelPackageBySlug(${slug}): Failed fetching from WP. Trying sheets...`, wpErr);
+      }
+    }
     if (GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       const found = data.packages.find(p => p.slug === slug);
       if (found) return found;
-    }
-    if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>(`travel-package?slug=${slug}`, [`package-${slug}`]);
-      if (data.length) {
-        const item = data[0];
-        return {
-          id: item.id,
-          slug: item.slug,
-          title: item.title,
-          content: item.content,
-          excerpt: item.excerpt,
-          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
-          categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
-          meta: item.meta
-        };
-      }
     }
     return MOCK_PACKAGES.find(p => p.slug === slug) || null;
   } catch (error) {
@@ -1019,17 +1108,22 @@ export async function getTravelPackageBySlug(slug: string): Promise<TravelPackag
 export async function getTestimonials(): Promise<Testimonial[]> {
   try {
     let testimonials: Testimonial[] = [];
-    if (GOOGLE_SHEET_API) {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>("testimonial", ["testimonials"]);
+        testimonials = data.map(item => ({
+          id: item.id,
+          title: item.title,
+          content: item.content,
+          meta: item.meta
+        }));
+      } catch (wpErr) {
+        console.warn("getTestimonials: Failed fetching from WP. Trying sheets...", wpErr);
+      }
+    }
+    if (testimonials.length === 0 && GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       testimonials = data.testimonials || [];
-    } else if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>("testimonial", ["testimonials"]);
-      testimonials = data.map(item => ({
-        id: item.id,
-        title: item.title,
-        content: item.content,
-        meta: item.meta
-      }));
     }
 
     if (testimonials.length === 0) {
@@ -1051,16 +1145,21 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 export async function getFAQs(): Promise<FAQ[]> {
   try {
     let faqs: FAQ[] = [];
-    if (GOOGLE_SHEET_API) {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>("faq", ["faqs"]);
+        faqs = data.map(item => ({
+          id: item.id,
+          title: item.title,
+          meta: item.meta
+        }));
+      } catch (wpErr) {
+        console.warn("getFAQs: Failed fetching from WP. Trying sheets...", wpErr);
+      }
+    }
+    if (faqs.length === 0 && GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       faqs = data.faqs || [];
-    } else if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>("faq", ["faqs"]);
-      faqs = data.map(item => ({
-        id: item.id,
-        title: item.title,
-        meta: item.meta
-      }));
     }
 
     if (faqs.length === 0) {
@@ -1082,26 +1181,31 @@ export async function getFAQs(): Promise<FAQ[]> {
 export async function getBlogs(): Promise<Blog[]> {
   try {
     let blogs: Blog[] = [];
-    if (GOOGLE_SHEET_API) {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>("posts", ["blogs"]);
+        blogs = data.map(item => ({
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          content: item.content,
+          excerpt: item.excerpt,
+          date: item.date,
+          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
+          categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
+          tags_names: item._embedded?.["wp:term"]?.[1]?.map((t: any) => t.name) || [],
+          meta: {
+            seo_title: item.meta?.seo_title,
+            seo_description: item.meta?.seo_description
+          }
+        }));
+      } catch (wpErr) {
+        console.warn("getBlogs: Failed fetching from WP. Trying sheets...", wpErr);
+      }
+    }
+    if (blogs.length === 0 && GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       blogs = data.blogs || [];
-    } else if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>("posts", ["blogs"]);
-      blogs = data.map(item => ({
-        id: item.id,
-        slug: item.slug,
-        title: item.title,
-        content: item.content,
-        excerpt: item.excerpt,
-        date: item.date,
-        featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
-        categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
-        tags_names: item._embedded?.["wp:term"]?.[1]?.map((t: any) => t.name) || [],
-        meta: {
-          seo_title: item.meta?.seo_title,
-          seo_description: item.meta?.seo_description
-        }
-      }));
     }
 
     if (blogs.length === 0) {
@@ -1122,31 +1226,35 @@ export async function getBlogs(): Promise<Blog[]> {
 
 export async function getBlogBySlug(slug: string): Promise<Blog | null> {
   try {
+    if (WP_API_URL) {
+      try {
+        const data = await fetchFromWP<any[]>(`posts?slug=${slug}`, [`blog-${slug}`]);
+        if (data.length) {
+          const item = data[0];
+          return {
+            id: item.id,
+            slug: item.slug,
+            title: item.title,
+            content: item.content,
+            excerpt: item.excerpt,
+            date: item.date,
+            featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
+            categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
+            tags_names: item._embedded?.["wp:term"]?.[1]?.map((t: any) => t.name) || [],
+            meta: {
+              seo_title: item.meta?.seo_title,
+              seo_description: item.meta?.seo_description
+            }
+          };
+        }
+      } catch (wpErr) {
+        console.warn(`getBlogBySlug(${slug}): Failed fetching from WP. Trying sheets...`, wpErr);
+      }
+    }
     if (GOOGLE_SHEET_API) {
       const data = await getSheetsData();
       const found = data.blogs.find(b => b.slug === slug);
       if (found) return found;
-    }
-    if (WP_API_URL) {
-      const data = await fetchFromWP<any[]>(`posts?slug=${slug}`, [`blog-${slug}`]);
-      if (data.length) {
-        const item = data[0];
-        return {
-          id: item.id,
-          slug: item.slug,
-          title: item.title,
-          content: item.content,
-          excerpt: item.excerpt,
-          date: item.date,
-          featured_media_url: item._embedded?.["wp:featuredmedia"]?.[0]?.source_url,
-          categories_names: item._embedded?.["wp:term"]?.[0]?.map((t: any) => t.name) || [],
-          tags_names: item._embedded?.["wp:term"]?.[1]?.map((t: any) => t.name) || [],
-          meta: {
-            seo_title: item.meta?.seo_title,
-            seo_description: item.meta?.seo_description
-          }
-        };
-      }
     }
     return MOCK_BLOGS.find(b => b.slug === slug) || null;
   } catch (error) {

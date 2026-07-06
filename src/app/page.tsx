@@ -5,6 +5,7 @@ import {
   getTestimonials,
   getFAQs,
   getBlogs,
+  getSiteSettings,
 } from "@/lib/api";
 import { HomeClient } from "@/components/home/HomeClient";
 
@@ -23,12 +24,13 @@ export const metadata: Metadata = {
 export const revalidate = 0; // Dynamic rendering, no caching
 
 export default async function HomePage() {
-  const [packages, destinations, testimonials, faqs, blogs] = await Promise.all([
+  const [packages, destinations, testimonials, faqs, blogs, settings] = await Promise.all([
     getTravelPackages(),
     getDestinations(),
     getTestimonials(),
     getFAQs(),
     getBlogs(),
+    getSiteSettings(),
   ]);
 
   return (
@@ -38,6 +40,7 @@ export default async function HomePage() {
       testimonials={testimonials}
       faqs={faqs}
       blogs={blogs}
+      settings={settings}
     />
   );
 }

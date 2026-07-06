@@ -67,6 +67,20 @@ function htc_register_post_types() {
         'supports' => ['title'],
         'menu_icon' => 'dashicons-editor-help',
     ]);
+
+    // Site Settings (CPT for global settings)
+    register_post_type('site-setting', [
+        'labels' => [
+            'name' => __('Site Settings'),
+            'singular_name' => __('Site Setting'),
+            'add_new_item' => __('Add New Site Setting'),
+            'edit_item' => __('Edit Site Setting'),
+        ],
+        'public' => true,
+        'show_in_rest' => true,
+        'supports' => ['title'],
+        'menu_icon' => 'dashicons-admin-generic',
+    ]);
 }
 add_action('init', 'htc_register_post_types');
 
@@ -143,11 +157,39 @@ function htc_register_rest_fields() {
         'update_callback' => null,
         'schema' => null,
     ]);
+
+    // --- SITE SETTING REST FIELDS ---
+    register_rest_field('site-setting', 'meta', [
+        'get_callback' => function($post_array) {
+            $post_id = $post_array['id'];
+            return [
+                'hero_title' => get_post_meta($post_id, '_site_hero_title', true),
+                'hero_subtitle' => get_post_meta($post_id, '_site_hero_subtitle', true),
+                'hero_cta_text' => get_post_meta($post_id, '_site_hero_cta_text', true),
+                'hero_secondary_cta_text' => get_post_meta($post_id, '_site_hero_sec_cta_text', true),
+                'whatsapp_number' => get_post_meta($post_id, '_site_whatsapp_number', true),
+                'phone_number' => get_post_meta($post_id, '_site_phone_number', true),
+                'contact_email' => get_post_meta($post_id, '_site_contact_email', true),
+                'physical_address' => get_post_meta($post_id, '_site_physical_address', true),
+                'map_embed_url' => get_post_meta($post_id, '_site_map_embed_url', true),
+                'facebook_url' => get_post_meta($post_id, '_site_facebook_url', true),
+                'instagram_url' => get_post_meta($post_id, '_site_instagram_url', true),
+                'twitter_url' => get_post_meta($post_id, '_site_twitter_url', true),
+                'about_title' => get_post_meta($post_id, '_site_about_title', true),
+                'about_text' => get_post_meta($post_id, '_site_about_text', true),
+                'seo_title' => get_post_meta($post_id, '_site_seo_title', true),
+                'seo_description' => get_post_meta($post_id, '_site_seo_description', true),
+            ];
+        },
+        'update_callback' => null,
+        'schema' => null,
+    ]);
 }
 
-// 3. Add Custom Meta Boxes for Travel Packages in WP Admin
+// 3. Add Custom Meta Boxes in WP Admin
 function htc_add_custom_metaboxes() {
     add_meta_box('tp_details', 'Travel Package Custom Settings', 'htc_render_tp_metabox', 'travel-package', 'normal', 'high');
+    add_meta_box('site_details', 'Global Site Settings Details', 'htc_render_site_metabox', 'site-setting', 'normal', 'high');
 }
 add_action('add_meta_boxes', 'htc_add_custom_metaboxes');
 
@@ -262,42 +304,173 @@ function htc_render_tp_metabox($post) {
     <?php
 }
 
-// 4. Save Package Metadata
-function htc_save_package_metadata($post_id) {
-    if (!isset($_POST['htc_package_nonce']) || !wp_verify_nonce($_POST['htc_package_nonce'], 'htc_save_package_meta')) {
-        return;
-    }
+function htc_render_site_metabox($post) {
+    // Retrieve existing meta values
+    $hero_title = get_post_meta($post->ID, '_site_hero_title', true);
+    $hero_subtitle = get_post_meta($post->ID, '_site_hero_subtitle', true);
+    $hero_cta_text = get_post_meta($post->ID, '_site_hero_cta_text', true);
+    $hero_sec_cta_text = get_post_meta($post->ID, '_site_hero_sec_cta_text', true);
+    $whatsapp_number = get_post_meta($post->ID, '_site_whatsapp_number', true);
+    $phone_number = get_post_meta($post->ID, '_site_phone_number', true);
+    $contact_email = get_post_meta($post->ID, '_site_contact_email', true);
+    $physical_address = get_post_meta($post->ID, '_site_physical_address', true);
+    $map_embed_url = get_post_meta($post->ID, '_site_map_embed_url', true);
+    $facebook_url = get_post_meta($post->ID, '_site_facebook_url', true);
+    $instagram_url = get_post_meta($post->ID, '_site_instagram_url', true);
+    $twitter_url = get_post_meta($post->ID, '_site_twitter_url', true);
+    $about_title = get_post_meta($post->ID, '_site_about_title', true);
+    $about_text = get_post_meta($post->ID, '_site_about_text', true);
+    $seo_title = get_post_meta($post->ID, '_site_seo_title', true);
+    $seo_description = get_post_meta($post->ID, '_site_seo_description', true);
+
+    wp_nonce_field('htc_save_site_meta', 'htc_site_nonce');
+    ?>
+    <style>
+        .htc-form-row { margin-bottom: 15px; }
+        .htc-form-row label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .htc-form-row input[type="text"], .htc-form-row textarea { width: 100%; max-width: 600px; padding: 8px; }
+        .htc-form-row p.description { font-style: italic; color: #666; margin-top: 4px; }
+    </style>
+    
+    <h3>1. Hero Section</h3>
+    <div class="htc-form-row">
+        <label for="site_hero_title">Hero Title</label>
+        <input type="text" id="site_hero_title" name="site_hero_title" value="<?php echo esc_attr($hero_title); ?>" placeholder="e.g. Discover Royal Rajasthan & India" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_hero_subtitle">Hero Subtitle</label>
+        <textarea id="site_hero_subtitle" name="site_hero_subtitle" rows="3" placeholder="e.g. Experience bespoke luxury tours..."><?php echo esc_textarea($hero_subtitle); ?></textarea>
+    </div>
+    <div class="htc-form-row">
+        <label for="site_hero_cta_text">Primary CTA Button Text</label>
+        <input type="text" id="site_hero_cta_text" name="site_hero_cta_text" value="<?php echo esc_attr($hero_cta_text); ?>" placeholder="e.g. Explore Packages" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_hero_sec_cta_text">Secondary CTA Button Text</label>
+        <input type="text" id="site_hero_sec_cta_text" name="site_hero_sec_cta_text" value="<?php echo esc_attr($hero_sec_cta_text); ?>" placeholder="e.g. Custom Package" />
+    </div>
+
+    <h3>2. Branding & Contact Settings</h3>
+    <div class="htc-form-row">
+        <label for="site_whatsapp_number">WhatsApp Number (with country code, no + or spaces)</label>
+        <input type="text" id="site_whatsapp_number" name="site_whatsapp_number" value="<?php echo esc_attr($whatsapp_number); ?>" placeholder="e.g. 919509599502" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_phone_number">Office Phone Link/Text</label>
+        <input type="text" id="site_phone_number" name="site_phone_number" value="<?php echo esc_attr($phone_number); ?>" placeholder="e.g. +91 95095 99502" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_contact_email">Support Email</label>
+        <input type="text" id="site_contact_email" name="site_contact_email" value="<?php echo esc_attr($contact_email); ?>" placeholder="e.g. info@marudhartoursindia.com" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_physical_address">Physical Address</label>
+        <textarea id="site_physical_address" name="site_physical_address" rows="3"><?php echo esc_textarea($physical_address); ?></textarea>
+    </div>
+    <div class="htc-form-row">
+        <label for="site_map_embed_url">Google Maps Iframe Src URL</label>
+        <textarea id="site_map_embed_url" name="site_map_embed_url" rows="3" placeholder="https://www.google.com/maps/embed?..."><?php echo esc_textarea($map_embed_url); ?></textarea>
+    </div>
+
+    <h3>3. Social Media Connections</h3>
+    <div class="htc-form-row">
+        <label for="site_facebook_url">Facebook Profile URL</label>
+        <input type="text" id="site_facebook_url" name="site_facebook_url" value="<?php echo esc_attr($facebook_url); ?>" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_instagram_url">Instagram Profile URL</label>
+        <input type="text" id="site_instagram_url" name="site_instagram_url" value="<?php echo esc_attr($instagram_url); ?>" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_twitter_url">Twitter/X Profile URL</label>
+        <input type="text" id="site_twitter_url" name="site_twitter_url" value="<?php echo esc_attr($twitter_url); ?>" />
+    </div>
+
+    <h3>4. About Content</h3>
+    <div class="htc-form-row">
+        <label for="site_about_title">About Section Title</label>
+        <input type="text" id="site_about_title" name="site_about_title" value="<?php echo esc_attr($about_title); ?>" placeholder="e.g. The Marudhar Standard" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_about_text">About Section Content Text</label>
+        <textarea id="site_about_text" name="site_about_text" rows="5"><?php echo esc_textarea($about_text); ?></textarea>
+    </div>
+
+    <h3>5. Global SEO Config</h3>
+    <div class="htc-form-row">
+        <label for="site_seo_title">Default SEO Title</label>
+        <input type="text" id="site_seo_title" name="site_seo_title" value="<?php echo esc_attr($seo_title); ?>" placeholder="Default tab title" />
+    </div>
+    <div class="htc-form-row">
+        <label for="site_seo_description">Default SEO Description</label>
+        <textarea id="site_seo_description" name="site_seo_description" rows="3"><?php echo esc_textarea($seo_description); ?></textarea>
+    </div>
+    <?php
+}
+
+// 4. Save Metadata
+function htc_save_all_metadata($post_id) {
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
         return;
     }
-    if (!current_user_can('edit_post', $post_id)) {
-        return;
+
+    // A. Save Travel Package Meta
+    if (isset($_POST['htc_package_nonce']) && wp_verify_nonce($_POST['htc_package_nonce'], 'htc_save_package_meta')) {
+        if (current_user_can('edit_post', $post_id)) {
+            $fields = [
+                'tp_duration' => '_tp_duration',
+                'tp_price' => '_tp_price',
+                'tp_discount_price' => '_tp_discount_price',
+                'tp_highlights' => '_tp_highlights',
+                'tp_overview' => '_tp_overview',
+                'tp_itinerary' => '_tp_itinerary',
+                'tp_included' => '_tp_included',
+                'tp_excluded' => '_tp_excluded',
+                'tp_hotel_info' => '_tp_hotel_info',
+                'tp_transport_info' => '_tp_transport_info',
+                'tp_faq' => '_tp_faq',
+                'tp_map_location' => '_tp_map_location',
+                'tp_booking_cta' => '_tp_booking_cta',
+                'tp_gallery' => '_tp_gallery',
+                'tp_destination' => '_tp_destination',
+                'tp_seo_title' => '_tp_seo_title',
+                'tp_seo_description' => '_tp_seo_description',
+            ];
+            foreach ($fields as $key => $meta_key) {
+                if (isset($_POST[$key])) {
+                    update_post_meta($post_id, $meta_key, $_POST[$key]);
+                }
+            }
+        }
     }
 
-    $fields = [
-        'tp_duration' => '_tp_duration',
-        'tp_price' => '_tp_price',
-        'tp_discount_price' => '_tp_discount_price',
-        'tp_highlights' => '_tp_highlights',
-        'tp_overview' => '_tp_overview',
-        'tp_itinerary' => '_tp_itinerary',
-        'tp_included' => '_tp_included',
-        'tp_excluded' => '_tp_excluded',
-        'tp_hotel_info' => '_tp_hotel_info',
-        'tp_transport_info' => '_tp_transport_info',
-        'tp_faq' => '_tp_faq',
-        'tp_map_location' => '_tp_map_location',
-        'tp_booking_cta' => '_tp_booking_cta',
-        'tp_gallery' => '_tp_gallery',
-        'tp_destination' => '_tp_destination',
-        'tp_seo_title' => '_tp_seo_title',
-        'tp_seo_description' => '_tp_seo_description',
-    ];
-
-    foreach ($fields as $key => $meta_key) {
-        if (isset($_POST[$key])) {
-            update_post_meta($post_id, $meta_key, $_POST[$key]);
+    // B. Save Site Settings Meta
+    if (isset($_POST['htc_site_nonce']) && wp_verify_nonce($_POST['htc_site_nonce'], 'htc_save_site_meta')) {
+        if (current_user_can('edit_post', $post_id)) {
+            $site_fields = [
+                'site_hero_title' => '_site_hero_title',
+                'site_hero_subtitle' => '_site_hero_subtitle',
+                'site_hero_cta_text' => '_site_hero_cta_text',
+                'site_hero_sec_cta_text' => '_site_hero_sec_cta_text',
+                'site_whatsapp_number' => '_site_whatsapp_number',
+                'site_phone_number' => '_site_phone_number',
+                'site_contact_email' => '_site_contact_email',
+                'site_physical_address' => '_site_physical_address',
+                'site_map_embed_url' => '_site_map_embed_url',
+                'site_facebook_url' => '_site_facebook_url',
+                'site_instagram_url' => '_site_instagram_url',
+                'site_twitter_url' => '_site_twitter_url',
+                'site_about_title' => '_site_about_title',
+                'site_about_text' => '_site_about_text',
+                'site_seo_title' => '_site_seo_title',
+                'site_seo_description' => '_site_seo_description',
+            ];
+            foreach ($site_fields as $key => $meta_key) {
+                if (isset($_POST[$key])) {
+                    update_post_meta($post_id, $meta_key, $_POST[$key]);
+                }
+            }
         }
     }
 }
-add_action('save_post', 'htc_save_package_metadata');
+add_action('save_post', 'htc_save_all_metadata');

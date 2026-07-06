@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useDesign } from "@/context/DesignContext";
 
 const IMAGES = [
   "/jaipur.avif",
@@ -12,7 +11,6 @@ const IMAGES = [
 ];
 
 export function HeroSlideshow() {
-  const { designVersion } = useDesign();
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   React.useEffect(() => {

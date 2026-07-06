@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Script from "next/script";
+import { SiteSettings } from "@/lib/api";
 
 // =====================================================
 // TAWK.TO SETUP - Baad mein yahan update karna:
@@ -14,7 +15,12 @@ import Script from "next/script";
 const TAWKTO_PROPERTY_ID = "64a40d5a94cf5d49dc61756e";
 const TAWKTO_WIDGET_ID = "1h4gd8bfh";
 
-export function FloatingButtons() {
+interface FloatingButtonsProps {
+  settings?: SiteSettings;
+}
+
+export function FloatingButtons({ settings }: FloatingButtonsProps) {
+  const whatsappNumber = settings?.whatsapp_number || "919509599502";
   const [isChatOpen, setIsChatOpen] = useState(false);
 
   useEffect(() => {
@@ -123,7 +129,7 @@ export function FloatingButtons() {
 
         {/* 2. WhatsApp Button */}
         <a
-          href="https://wa.me/919509599502"
+          href={`https://wa.me/${whatsappNumber}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"

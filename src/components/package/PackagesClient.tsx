@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { TravelPackage, Destination } from "@/lib/api";
 import { PackageCard } from "./PackageCard";
 import { Button } from "../ui/Button";
-import { useDesign } from "@/context/DesignContext";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 
 interface PackagesClientProps {
   initialPackages: TravelPackage[];
@@ -15,7 +15,6 @@ interface PackagesClientProps {
 }
 
 export function PackagesClient({ initialPackages, destinations }: PackagesClientProps) {
-  const { designVersion } = useDesign();
   const [search, setSearch] = React.useState("");
   const [selectedDest, setSelectedDest] = React.useState("");
   const [selectedCat, setSelectedCat] = React.useState("");
@@ -55,8 +54,21 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
     return initialPackages
       .filter((pkg) => {
         // Keyword Search
-        const text = `${pkg.title.rendered} ${pkg.meta.overview} ${pkg.meta.highlights.join(" ")}`.toLowerCase();
-        if (search && !text.includes(search.toLowerCase())) return false;
+        if (search) {
+          const query = search.toLowerCase().trim();
+          const titleMatch = pkg.title.rendered.toLowerCase().includes(query);
+          const highlightsMatch = pkg.meta.highlights.some(h => h.toLowerCase().includes(query));
+          const overviewMatch = pkg.meta.overview.toLowerCase().includes(query);
+          
+          const dest = destinations.find(d => d.id === pkg.meta.destination_id);
+          const destMatch = dest ? dest.title.rendered.toLowerCase().includes(query) : false;
+          
+          const catMatch = pkg.categories_names?.some(c => c.toLowerCase().includes(query)) || false;
+          
+          if (!titleMatch && !highlightsMatch && !overviewMatch && !destMatch && !catMatch) {
+            return false;
+          }
+        }
 
         // Destination Filter
         if (selectedDest) {
@@ -94,9 +106,9 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
   return (
     <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
       {/* Sidebar Filters */}
-      <aside className={cn("lg:col-span-1 space-y-8 p-6 border h-fit", designVersion === "modern" ? "bg-white border-stone-200 rounded-2xl shadow-sm" : "bg-stone-50 border-[var(--border-color)]")}>
+      <aside className="lg:col-span-1 space-y-8 p-6 border h-fit bg-white border-stone-200 rounded-2xl shadow-sm">
         <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-          <h3 className={cn("text-lg font-bold flex items-center text-foreground", designVersion === "modern" ? "font-modern-serif text-[#62021c]" : "font-playfair")}>
+          <h3 className="text-lg font-bold flex items-center text-foreground font-modern-serif text-[#62021c]">
             <SlidersHorizontal size={18} className="mr-2 text-accent" />
             Filters
           </h3>
@@ -241,14 +253,24 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="text-center py-20 bg-stone-50 dark:bg-stone-900/10 border border-[var(--border-color)] space-y-4"
+              className="text-center py-20 bg-stone-50 rounded-2xl border border-stone-200 space-y-5"
             >
-              <p className="text-sm text-foreground/60 font-light">
-                No luxury packages match your specific filter criteria.
+              <p className="text-base md:text-lg font-bold text-stone-850 font-modern-serif">
+                No packages match your search criteria.
               </p>
-              <Button variant="outline" onClick={handleReset}>
-                Reset Filter Choices
-              </Button>
+              <p className="text-xs md:text-sm text-stone-500 font-light max-w-md mx-auto px-4">
+                Don't worry! You can easily design a bespoke itinerary tailored exactly to your preferences and schedule.
+              </p>
+              <div className="flex flex-wrap justify-center gap-4 pt-2">
+                <Link href="/custom-package">
+                  <Button className="bg-accent hover:bg-accent-hover text-white rounded-full px-6 font-extrabold text-xs uppercase tracking-wider shadow-sm">
+                    Customize Your Tour
+                  </Button>
+                </Link>
+                <Button variant="outline" onClick={handleReset} className="rounded-full px-6 text-xs uppercase tracking-wider">
+                  Reset Filters
+                </Button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

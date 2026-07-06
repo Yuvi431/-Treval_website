@@ -50,11 +50,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: "/packages",
-        destination: "/same-tour",
-        permanent: true,
-      },
-      {
         source: "/packages/rajasthan-royal-heritage-tour",
         destination: "/same-tour",
         permanent: true,

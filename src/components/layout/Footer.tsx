@@ -1,8 +1,25 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Mail, Phone, MapPin } from "lucide-react";
+import { SiteSettings } from "@/lib/api";
 
-export function Footer() {
+interface FooterProps {
+  settings?: SiteSettings;
+}
+
+export function Footer({ settings }: FooterProps) {
+  const whatsappNumber = settings?.whatsapp_number || "919509599502";
+  const phoneNumber = settings?.phone_number || "+91 95095 99502";
+  const contactEmail = settings?.contact_email || "sonusingh1985@gmail.com";
+  
+  // Format the address with breaks if it has newlines
+  const physicalAddress = settings?.physical_address || "P No2, Kamal Gatta Colony,\nTalkatora Road, Jaipur, Rajasthan — 302002";
+  const addressLines = physicalAddress.split("\n");
+
+  const facebookUrl = settings?.facebook_url || "https://www.facebook.com/MarudharToursIndia/";
+  const instagramUrl = settings?.instagram_url || "https://www.instagram.com/marudhartoursindia/";
+  const twitterUrl = settings?.twitter_url || "https://twitter.com/marudhartours";
+
   return (
     <footer className="relative bg-[#FAF9F6] text-stone-800 overflow-hidden border-t border-stone-200">
       
@@ -68,7 +85,7 @@ export function Footer() {
             <div className="flex items-center space-x-3 pt-3">
               {[
                 { 
-                  href: "https://www.instagram.com/marudhartoursindia/", 
+                  href: instagramUrl, 
                   label: "Instagram",
                   icon: (
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -77,11 +94,20 @@ export function Footer() {
                   )
                 },
                 { 
-                  href: "https://www.facebook.com/MarudharToursIndia/", 
+                  href: facebookUrl, 
                   label: "Facebook",
                   icon: (
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M9 8H7v3h2v9h3v-9h3.7l.3-3H12V6.5c0-.8.2-1 1-1h2.7V2H13c-2.9 0-4 1.4-4 3.8V8z" />
+                    </svg>
+                  )
+                },
+                { 
+                  href: twitterUrl, 
+                  label: "Twitter",
+                  icon: (
+                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
                     </svg>
                   )
                 }
@@ -157,20 +183,24 @@ export function Footer() {
               <li className="flex items-start gap-2.5">
                 <MapPin size={15} className="text-stone-800 shrink-0 mt-0.5" />
                 <span className="leading-relaxed font-medium">
-                  P No2, Kamal Gatta Colony,<br />
-                  Talkatora Road, Jaipur, Rajasthan — 302002
+                  {addressLines.map((line, idx) => (
+                    <span key={idx}>
+                      {line}
+                      {idx < addressLines.length - 1 && <br />}
+                    </span>
+                  ))}
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone size={15} className="text-stone-800 shrink-0" />
-                <a href="tel:+919509599502" className="hover:text-stone-900 transition-colors">
-                  +91 9509599502
+                <a href={`tel:${phoneNumber.replace(/\s+/g, '')}`} className="hover:text-stone-900 transition-colors">
+                  {phoneNumber}
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={15} className="text-stone-800 shrink-0" />
-                <a href="mailto:sonusingh1985@gmail.com" className="hover:text-stone-900 transition-colors break-all">
-                  sonusingh1985@gmail.com
+                <a href={`mailto:${contactEmail}`} className="hover:text-stone-900 transition-colors break-all">
+                  {contactEmail}
                 </a>
               </li>
             </ul>
