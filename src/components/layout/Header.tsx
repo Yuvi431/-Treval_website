@@ -3,9 +3,44 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, PhoneCall } from "lucide-react";
+import { Menu, X, PhoneCall, Globe, Search, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+
+const LANGUAGES = [
+  { code: "en", name: "English", nativeName: "English (EN)" },
+  { code: "hi", name: "Hindi", nativeName: "हिन्दी (HI)" },
+  { code: "ja", name: "Japanese", nativeName: "日本語 (JA)" },
+  { code: "es", name: "Spanish", nativeName: "Español (ES)" },
+  { code: "fr", name: "French", nativeName: "Français (FR)" },
+  { code: "de", name: "German", nativeName: "Deutsch (DE)" },
+  { code: "it", name: "Italian", nativeName: "Italiano (IT)" },
+  { code: "ru", name: "Russian", nativeName: "Русский (RU)" },
+  { code: "zh-CN", name: "Chinese (Simplified)", nativeName: "中文 (ZH)" },
+  { code: "ar", name: "Arabic", nativeName: "العربية (AR)" },
+  { code: "pt", name: "Portuguese", nativeName: "Português (PT)" },
+  { code: "ko", name: "Korean", nativeName: "한국어 (KO)" },
+  { code: "tr", name: "Turkish", nativeName: "Türkçe (TR)" },
+  { code: "vi", name: "Vietnamese", nativeName: "Tiếng Việt (VI)" },
+  { code: "nl", name: "Dutch", nativeName: "Nederlands (NL)" },
+  { code: "pl", name: "Polish", nativeName: "Polski (PL)" },
+  { code: "sv", name: "Swedish", nativeName: "Svenska (SV)" },
+  { code: "no", name: "Norwegian", nativeName: "Norsk (NO)" },
+  { code: "da", name: "Danish", nativeName: "Dansk (DA)" },
+  { code: "fi", name: "Finnish", nativeName: "Suomi (FI)" },
+  { code: "cs", name: "Czech", nativeName: "Čeština (CS)" },
+  { code: "el", name: "Greek", nativeName: "Ελληνικά (EL)" },
+  { code: "he", name: "Hebrew", nativeName: "עברית (HE)" },
+  { code: "th", name: "Thai", nativeName: "ไทย (TH)" },
+  { code: "id", name: "Indonesian", nativeName: "Bahasa Indonesia (ID)" },
+  { code: "ms", name: "Malay", nativeName: "Bahasa Melayu (MS)" },
+  { code: "bn", name: "Bengali", nativeName: "বাংলা (BN)" },
+  { code: "pa", name: "Punjabi", nativeName: "ਪੰਜਾਬੀ (PA)" },
+  { code: "gu", name: "Gujarati", nativeName: "ગુજરાતી (GU)" },
+  { code: "ta", name: "Tamil", nativeName: "தமிழ் (TA)" },
+  { code: "te", name: "Telugu", nativeName: "తెలుగు (TE)" },
+  { code: "mr", name: "Marathi", nativeName: "मराठी (MR)" }
+];
 
 const NAVIGATION_ITEMS = [
   { label: "Home", href: "/" },
@@ -32,6 +67,9 @@ export function Header() {
   const [expandedDropdown, setExpandedDropdown] = React.useState<string | null>(null);
   const pathname = usePathname();
   const [currentLang, setCurrentLang] = React.useState("en");
+  const [langDropdownOpen, setLangDropdownOpen] = React.useState(false);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const getLanguage = () => {
@@ -43,6 +81,18 @@ export function Header() {
       }
     };
     setTimeout(getLanguage, 1000);
+  }, []);
+
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setLangDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
   }, []);
 
   const handleLanguageChange = (langCode: string) => {
@@ -63,6 +113,15 @@ export function Header() {
     setExpandedDropdown(null);
   }, [pathname]);
 
+  const filteredLanguages = LANGUAGES.filter(
+    (lang) =>
+      lang.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      lang.nativeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      lang.code.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const currentLangObj = LANGUAGES.find((l) => l.code === currentLang) || LANGUAGES[0];
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full bg-white shadow-md border-b border-stone-200">
       {/* Top utility row */}
@@ -77,25 +136,62 @@ export function Header() {
         </div>
         <div className="flex items-center space-x-4">
           {/* Language switcher */}
-          <div className="flex items-center space-x-1 bg-white/10 rounded-full p-0.5 text-[11px] font-bold">
+          <div className="relative" ref={dropdownRef}>
             <button
-              onClick={() => handleLanguageChange("en")}
-              className={cn(
-                "px-2.5 py-0.5 rounded-full cursor-pointer transition-all",
-                currentLang === "en" ? "bg-accent text-white" : "text-white/60 hover:text-white"
-              )}
+              onClick={() => setLangDropdownOpen(!langDropdownOpen)}
+              className="flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded px-2.5 py-1 text-[11px] font-semibold transition-all text-white focus:outline-none"
             >
-              EN
+              <Globe size={12} className="text-accent" />
+              <span>{currentLangObj.nativeName}</span>
+              <ChevronDown size={10} className={cn("transition-transform duration-200", langDropdownOpen && "rotate-180")} />
             </button>
-            <button
-              onClick={() => handleLanguageChange("ja")}
-              className={cn(
-                "px-2.5 py-0.5 rounded-full cursor-pointer transition-all",
-                currentLang === "ja" ? "bg-accent text-white" : "text-white/60 hover:text-white"
-              )}
-            >
-              JA
-            </button>
+
+            {langDropdownOpen && (
+              <div className="absolute right-0 mt-1.5 w-64 bg-white border border-stone-200 rounded-xl shadow-xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                {/* Search Header */}
+                <div className="p-2 border-b border-stone-100 bg-stone-50 flex items-center space-x-2">
+                  <Search size={14} className="text-stone-400 shrink-0" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search language / भाषा खोजें..."
+                    className="w-full bg-transparent border-none text-xs text-stone-800 placeholder-stone-400 focus:outline-none py-1"
+                    autoFocus
+                  />
+                </div>
+                {/* Options list */}
+                <div className="max-h-56 overflow-y-auto py-1 custom-scrollbar">
+                  {filteredLanguages.length > 0 ? (
+                    filteredLanguages.map((lang) => (
+                      <button
+                        key={lang.code}
+                        onClick={() => {
+                          handleLanguageChange(lang.code);
+                          setLangDropdownOpen(false);
+                          setSearchQuery("");
+                        }}
+                        className={cn(
+                          "w-full text-left px-3 py-2 text-xs transition-colors flex justify-between items-center",
+                          currentLang === lang.code
+                            ? "bg-accent/15 text-stone-900 font-bold"
+                            : "text-stone-700 hover:bg-stone-50"
+                        )}
+                      >
+                        <span>{lang.nativeName}</span>
+                        {currentLang === lang.code && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                        )}
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-4 text-xs text-stone-400 text-center">
+                      No languages found
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

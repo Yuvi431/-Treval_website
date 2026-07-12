@@ -118,7 +118,6 @@ export default async function RootLayout({
               function googleTranslateElementInit() {
                 new google.translate.TranslateElement({
                   pageLanguage: 'en',
-                  includedLanguages: 'en,ja',
                   autoDisplay: false
                 }, 'google_translate_element');
               }
