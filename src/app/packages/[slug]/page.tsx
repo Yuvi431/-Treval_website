@@ -18,7 +18,7 @@ interface PageProps {
 // Generate Dynamic SEO tags
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === "golden-triangle-and-spiritual-india") {
+  if (slug === "golden-triangle-and-spiritual-india" || slug.startsWith("same-day-")) {
     return {};
   }
   const pkg = await getTravelPackageBySlug(slug);
@@ -42,6 +42,9 @@ export default async function PackageDetailPage({ params }: PageProps) {
   const { slug } = await params;
   if (slug === "golden-triangle-and-spiritual-india") {
     redirect("https://www.marudhartoursindia.com/golden-triangle");
+  }
+  if (slug.startsWith("same-day-")) {
+    redirect(`/same-tour/${slug}`);
   }
   const pkg = await getTravelPackageBySlug(slug);
 

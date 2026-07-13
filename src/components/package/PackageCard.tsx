@@ -14,9 +14,12 @@ export function PackageCard({ pkg }: PackageCardProps) {
   const { duration, highlights } = pkg.meta;
   const categories = pkg.categories_names || [];
 
+  const isSameDayTour = pkg.slug.startsWith("same-day-");
   const detailUrl = pkg.slug === "golden-triangle-and-spiritual-india"
     ? "https://www.marudhartoursindia.com/golden-triangle"
-    : `/packages/${pkg.slug}`;
+    : isSameDayTour 
+      ? `/same-tour/${pkg.slug}`
+      : `/packages/${pkg.slug}`;
 
   return (
     <Card className="group h-full flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
