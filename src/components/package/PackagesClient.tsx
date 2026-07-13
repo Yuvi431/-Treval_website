@@ -13,9 +13,15 @@ interface PackagesClientProps {
   initialPackages: TravelPackage[];
   destinations: Destination[];
   hideDurationAndPDF?: boolean;
+  hideSidebarAndHeader?: boolean;
 }
 
-export function PackagesClient({ initialPackages, destinations, hideDurationAndPDF = false }: PackagesClientProps) {
+export function PackagesClient({
+  initialPackages,
+  destinations,
+  hideDurationAndPDF = false,
+  hideSidebarAndHeader = false,
+}: PackagesClientProps) {
   const [search, setSearch] = React.useState("");
   const [selectedDest, setSelectedDest] = React.useState("");
   const [selectedCat, setSelectedCat] = React.useState("");
@@ -254,153 +260,157 @@ export function PackagesClient({ initialPackages, destinations, hideDurationAndP
   }, [initialPackages, destinations, search, selectedDest, selectedCat, durationFilter, sortBy]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
+    <div className={hideSidebarAndHeader ? "w-full" : "grid grid-cols-1 lg:grid-cols-4 gap-12"}>
       {/* Sidebar Filters */}
-      <aside className="lg:col-span-1 space-y-8 p-6 border h-fit bg-white border-stone-200 rounded-2xl shadow-sm">
-        <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
-          <h3 className="text-lg font-bold flex items-center text-foreground font-modern-serif text-[#62021c]">
-            <SlidersHorizontal size={18} className="mr-2 text-accent" />
-            Filters
-          </h3>
-          <button
-            onClick={handleReset}
-            className="text-[10px] uppercase tracking-widest text-foreground/50 hover:text-accent flex items-center transition-colors cursor-pointer"
-          >
-            <RotateCcw size={12} className="mr-1" />
-            Reset
-          </button>
-        </div>
-
-        {/* 1. Keyword Search */}
-        <div className="space-y-2">
-          <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
-            Keyword Search
-          </label>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search packages..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 pl-10 text-sm focus:outline-none focus:border-accent text-foreground"
-            />
-            <Search size={16} className="absolute left-3.5 top-3.5 text-foreground/45" />
+      {!hideSidebarAndHeader && (
+        <aside className="lg:col-span-1 space-y-8 p-6 border h-fit bg-white border-stone-200 rounded-2xl shadow-sm">
+          <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
+            <h3 className="text-lg font-bold flex items-center text-foreground font-modern-serif text-[#62021c]">
+              <SlidersHorizontal size={18} className="mr-2 text-accent" />
+              Filters
+            </h3>
+            <button
+              onClick={handleReset}
+              className="text-[10px] uppercase tracking-widest text-foreground/50 hover:text-accent flex items-center transition-colors cursor-pointer"
+            >
+              <RotateCcw size={12} className="mr-1" />
+              Reset
+            </button>
           </div>
-        </div>
 
-        {/* 2. Destination Filter */}
-        <div className="space-y-2">
-          <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
-            Destination
-          </label>
-          <select
-            value={selectedDest}
-            onChange={(e) => setSelectedDest(e.target.value)}
-            className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 text-sm focus:outline-none focus:border-accent text-foreground cursor-pointer"
-          >
-            <option value="">All Destinations</option>
-            {destinations.map((dest) => (
-              <option key={dest.slug} value={dest.slug}>
-                {dest.title.rendered}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* 3. Category Filter */}
-        <div className="space-y-2">
-          <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
-            Travel Style / Category
-          </label>
-          <select
-            value={selectedCat}
-            onChange={(e) => setSelectedCat(e.target.value)}
-            className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 text-sm focus:outline-none focus:border-accent text-foreground cursor-pointer"
-          >
-            <option value="">All Styles</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* 4. Duration Filter */}
-        {!hideDurationAndPDF && (
+          {/* 1. Keyword Search */}
           <div className="space-y-2">
             <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
-              Duration
+              Keyword Search
             </label>
-            <div className="space-y-2">
-              {[
-                { label: "All Durations", value: "" },
-                { label: "1-5 Days", value: "short" },
-                { label: "6-9 Days", value: "medium" },
-                { label: "10+ Days", value: "long" },
-              ].map((dur) => (
-                <label
-                  key={dur.value}
-                  className="flex items-center space-x-3 text-xs text-foreground/85 cursor-pointer font-light select-none"
-                >
-                  <input
-                    type="radio"
-                    name="duration"
-                    value={dur.value}
-                    checked={durationFilter === dur.value}
-                    onChange={() => setDurationFilter(dur.value)}
-                    className="accent-accent"
-                  />
-                  <span>{dur.label}</span>
-                </label>
-              ))}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search packages..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 pl-10 text-sm focus:outline-none focus:border-accent text-foreground"
+              />
+              <Search size={16} className="absolute left-3.5 top-3.5 text-foreground/45" />
             </div>
           </div>
-        )}
 
-        {/* PDF Download Section */}
-        {!hideDurationAndPDF && (
-          <div className="pt-6 border-t border-stone-200 space-y-4">
-            <div className="flex items-center space-x-2 text-accent">
-              <FileText size={18} />
-              <h4 className="text-[10px] uppercase tracking-wider font-bold">Offline Guide</h4>
-            </div>
-            <p className="text-[11px] text-foreground/70 font-light leading-relaxed">
-              Get the complete Rajasthan Travel Guide PDF for offline reading during your trip.
-            </p>
-            <Button
-              onClick={handleDownloadPDF}
-              disabled={isDownloading}
-              className="w-full flex items-center justify-center space-x-2 bg-[#0A2240] hover:bg-[#123057] text-white text-xs py-2.5 px-4 rounded-lg cursor-pointer transition-colors shadow-sm disabled:bg-stone-300"
-            >
-              <Download size={13} className={isDownloading ? "animate-pulse" : ""} />
-              <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
-            </Button>
-          </div>
-        )}
-      </aside>
-
-      {/* Main Listing Area */}
-      <main className="lg:col-span-3 space-y-8">
-        {/* Sort header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[var(--border-color)] pb-4 space-y-4 sm:space-y-0">
-          <p className="text-xs text-foreground/60 font-light">
-            Showing <span className="font-semibold text-foreground">{filteredPackages.length}</span> luxury voyages
-          </p>
-
-          <div className="flex items-center space-x-3 text-xs w-full sm:w-auto">
-            <ArrowUpDown size={14} className="text-accent shrink-0" />
-            <span className="text-[10px] uppercase tracking-widest text-foreground/50 font-semibold shrink-0">Sort By</span>
+          {/* 2. Destination Filter */}
+          <div className="space-y-2">
+            <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
+              Destination
+            </label>
             <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-transparent border border-[var(--border-color)] px-3 py-1.5 focus:outline-none focus:border-accent text-foreground text-xs cursor-pointer w-full sm:w-auto"
+              value={selectedDest}
+              onChange={(e) => setSelectedDest(e.target.value)}
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 text-sm focus:outline-none focus:border-accent text-foreground cursor-pointer"
             >
-              <option value="featured">Featured / Default</option>
-              <option value="duration">Duration: Longest First</option>
+              <option value="">All Destinations</option>
+              {destinations.map((dest) => (
+                <option key={dest.slug} value={dest.slug}>
+                  {dest.title.rendered}
+                </option>
+              ))}
             </select>
           </div>
-        </div>
+
+          {/* 3. Category Filter */}
+          <div className="space-y-2">
+            <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
+              Travel Style / Category
+            </label>
+            <select
+              value={selectedCat}
+              onChange={(e) => setSelectedCat(e.target.value)}
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-color)] px-4 py-2.5 text-sm focus:outline-none focus:border-accent text-foreground cursor-pointer"
+            >
+              <option value="">All Styles</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* 4. Duration Filter */}
+          {!hideDurationAndPDF && (
+            <div className="space-y-2">
+              <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
+                Duration
+              </label>
+              <div className="space-y-2">
+                {[
+                  { label: "All Durations", value: "" },
+                  { label: "1-5 Days", value: "short" },
+                  { label: "6-9 Days", value: "medium" },
+                  { label: "10+ Days", value: "long" },
+                ].map((dur) => (
+                  <label
+                    key={dur.value}
+                    className="flex items-center space-x-3 text-xs text-foreground/85 cursor-pointer font-light select-none"
+                  >
+                    <input
+                      type="radio"
+                      name="duration"
+                      value={dur.value}
+                      checked={durationFilter === dur.value}
+                      onChange={() => setDurationFilter(dur.value)}
+                      className="accent-accent"
+                    />
+                    <span>{dur.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* PDF Download Section */}
+          {!hideDurationAndPDF && (
+            <div className="pt-6 border-t border-stone-200 space-y-4">
+              <div className="flex items-center space-x-2 text-accent">
+                <FileText size={18} />
+                <h4 className="text-[10px] uppercase tracking-wider font-bold">Offline Guide</h4>
+              </div>
+              <p className="text-[11px] text-foreground/70 font-light leading-relaxed">
+                Get the complete Rajasthan Travel Guide PDF for offline reading during your trip.
+              </p>
+              <Button
+                onClick={handleDownloadPDF}
+                disabled={isDownloading}
+                className="w-full flex items-center justify-center space-x-2 bg-[#0A2240] hover:bg-[#123057] text-white text-xs py-2.5 px-4 rounded-lg cursor-pointer transition-colors shadow-sm disabled:bg-stone-300"
+              >
+                <Download size={13} className={isDownloading ? "animate-pulse" : ""} />
+                <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
+              </Button>
+            </div>
+          )}
+        </aside>
+      )}
+
+      {/* Main Listing Area */}
+      <main className={hideSidebarAndHeader ? "w-full space-y-8" : "lg:col-span-3 space-y-8"}>
+        {/* Sort header */}
+        {!hideSidebarAndHeader && (
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[var(--border-color)] pb-4 space-y-4 sm:space-y-0">
+            <p className="text-xs text-foreground/60 font-light">
+              Showing <span className="font-semibold text-foreground">{filteredPackages.length}</span> luxury voyages
+            </p>
+
+            <div className="flex items-center space-x-3 text-xs w-full sm:w-auto">
+              <ArrowUpDown size={14} className="text-accent shrink-0" />
+              <span className="text-[10px] uppercase tracking-widest text-foreground/50 font-semibold shrink-0">Sort By</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-transparent border border-[var(--border-color)] px-3 py-1.5 focus:outline-none focus:border-accent text-foreground text-xs cursor-pointer w-full sm:w-auto"
+              >
+                <option value="featured">Featured / Default</option>
+                <option value="duration">Duration: Longest First</option>
+              </select>
+            </div>
+          </div>
+        )}
 
         {/* Packages Grid */}
         <AnimatePresence mode="popLayout">

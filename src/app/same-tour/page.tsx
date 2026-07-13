@@ -40,7 +40,7 @@ export default async function SameTourPage() {
       </div>
 
       {/* Main Client Grid Layout */}
-      <PackagesClient initialPackages={sameDayPackages} destinations={destinations} hideDurationAndPDF={true} />
+      <PackagesClient initialPackages={sameDayPackages} destinations={destinations} hideSidebarAndHeader={true} />
     </div>
   );
 }
