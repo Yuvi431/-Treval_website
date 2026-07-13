@@ -12,9 +12,10 @@ import Link from "next/link";
 interface PackagesClientProps {
   initialPackages: TravelPackage[];
   destinations: Destination[];
+  hideDurationAndPDF?: boolean;
 }
 
-export function PackagesClient({ initialPackages, destinations }: PackagesClientProps) {
+export function PackagesClient({ initialPackages, destinations, hideDurationAndPDF = false }: PackagesClientProps) {
   const [search, setSearch] = React.useState("");
   const [selectedDest, setSelectedDest] = React.useState("");
   const [selectedCat, setSelectedCat] = React.useState("");
@@ -326,53 +327,57 @@ export function PackagesClient({ initialPackages, destinations }: PackagesClient
         </div>
 
         {/* 4. Duration Filter */}
-        <div className="space-y-2">
-          <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
-            Duration
-          </label>
+        {!hideDurationAndPDF && (
           <div className="space-y-2">
-            {[
-              { label: "All Durations", value: "" },
-              { label: "1-5 Days", value: "short" },
-              { label: "6-9 Days", value: "medium" },
-              { label: "10+ Days", value: "long" },
-            ].map((dur) => (
-              <label
-                key={dur.value}
-                className="flex items-center space-x-3 text-xs text-foreground/85 cursor-pointer font-light select-none"
-              >
-                <input
-                  type="radio"
-                  name="duration"
-                  value={dur.value}
-                  checked={durationFilter === dur.value}
-                  onChange={() => setDurationFilter(dur.value)}
-                  className="accent-accent"
-                />
-                <span>{dur.label}</span>
-              </label>
-            ))}
+            <label className="text-[10px] uppercase tracking-wider text-accent font-semibold block">
+              Duration
+            </label>
+            <div className="space-y-2">
+              {[
+                { label: "All Durations", value: "" },
+                { label: "1-5 Days", value: "short" },
+                { label: "6-9 Days", value: "medium" },
+                { label: "10+ Days", value: "long" },
+              ].map((dur) => (
+                <label
+                  key={dur.value}
+                  className="flex items-center space-x-3 text-xs text-foreground/85 cursor-pointer font-light select-none"
+                >
+                  <input
+                    type="radio"
+                    name="duration"
+                    value={dur.value}
+                    checked={durationFilter === dur.value}
+                    onChange={() => setDurationFilter(dur.value)}
+                    className="accent-accent"
+                  />
+                  <span>{dur.label}</span>
+                </label>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* PDF Download Section */}
-        <div className="pt-6 border-t border-stone-200 space-y-4">
-          <div className="flex items-center space-x-2 text-accent">
-            <FileText size={18} />
-            <h4 className="text-[10px] uppercase tracking-wider font-bold">Offline Guide</h4>
+        {!hideDurationAndPDF && (
+          <div className="pt-6 border-t border-stone-200 space-y-4">
+            <div className="flex items-center space-x-2 text-accent">
+              <FileText size={18} />
+              <h4 className="text-[10px] uppercase tracking-wider font-bold">Offline Guide</h4>
+            </div>
+            <p className="text-[11px] text-foreground/70 font-light leading-relaxed">
+              Get the complete Rajasthan Travel Guide PDF for offline reading during your trip.
+            </p>
+            <Button
+              onClick={handleDownloadPDF}
+              disabled={isDownloading}
+              className="w-full flex items-center justify-center space-x-2 bg-[#0A2240] hover:bg-[#123057] text-white text-xs py-2.5 px-4 rounded-lg cursor-pointer transition-colors shadow-sm disabled:bg-stone-300"
+            >
+              <Download size={13} className={isDownloading ? "animate-pulse" : ""} />
+              <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
+            </Button>
           </div>
-          <p className="text-[11px] text-foreground/70 font-light leading-relaxed">
-            Get the complete Rajasthan Travel Guide PDF for offline reading during your trip.
-          </p>
-          <Button
-            onClick={handleDownloadPDF}
-            disabled={isDownloading}
-            className="w-full flex items-center justify-center space-x-2 bg-[#0A2240] hover:bg-[#123057] text-white text-xs py-2.5 px-4 rounded-lg cursor-pointer transition-colors shadow-sm disabled:bg-stone-300"
-          >
-            <Download size={13} className={isDownloading ? "animate-pulse" : ""} />
-            <span>{isDownloading ? "Generating..." : "Download PDF"}</span>
-          </Button>
-        </div>
+        )}
       </aside>
 
       {/* Main Listing Area */}
