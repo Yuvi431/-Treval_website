@@ -14,6 +14,10 @@ export function PackageCard({ pkg }: PackageCardProps) {
   const { duration, highlights } = pkg.meta;
   const categories = pkg.categories_names || [];
 
+  const detailUrl = pkg.slug === "golden-triangle-and-spiritual-india"
+    ? "https://www.marudhartoursindia.com/golden-triangle"
+    : `/packages/${pkg.slug}`;
+
   return (
     <Card className="group h-full flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
       {/* Image & Badge overlay */}
@@ -57,7 +61,7 @@ export function PackageCard({ pkg }: PackageCardProps) {
         )}
 
         <h3 className="font-modern-serif text-lg md:text-xl font-bold text-stone-800 group-hover:text-primary transition-colors leading-tight">
-          <Link href={`/packages/${pkg.slug}`}>{pkg.title.rendered}</Link>
+          <Link href={detailUrl}>{pkg.title.rendered}</Link>
         </h3>
 
         {/* Inclusion icons overlay */}
@@ -95,12 +99,12 @@ export function PackageCard({ pkg }: PackageCardProps) {
 
         {/* Modern Buttons Bar */}
         <div className="flex items-center justify-between gap-3 pt-4 mt-auto border-t border-stone-100">
-          <Link href={`/packages/${pkg.slug}`} className="flex-1">
+          <Link href={detailUrl} className="flex-1">
             <span className="w-full text-center block text-[11px] uppercase tracking-widest text-primary font-bold py-2.5 transition-colors border border-primary/20 hover:bg-primary/5 cursor-pointer rounded-lg">
               Details
             </span>
           </Link>
-          <Link href={`/packages/${pkg.slug}#booking-form`} className="flex-1">
+          <Link href={`${detailUrl}#booking-form`} className="flex-1">
             <span className="w-full text-center block bg-accent hover:bg-accent-hover text-white text-[11px] uppercase tracking-widest font-extrabold py-2.5 transition-colors cursor-pointer rounded-lg shadow-sm">
               Enquire
             </span>

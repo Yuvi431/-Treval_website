@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MapPin, Calendar, Users, Hotel, Car } from "lucide-react";
 import { getTravelPackageBySlug, getTravelPackages } from "@/lib/api";
 import { getTripSchema, getFAQPageSchema } from "@/lib/seo";
@@ -18,6 +18,9 @@ interface PageProps {
 // Generate Dynamic SEO tags
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "golden-triangle-and-spiritual-india") {
+    return {};
+  }
   const pkg = await getTravelPackageBySlug(slug);
   if (!pkg) return {};
 
@@ -37,6 +40,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function PackageDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  if (slug === "golden-triangle-and-spiritual-india") {
+    redirect("https://www.marudhartoursindia.com/golden-triangle");
+  }
   const pkg = await getTravelPackageBySlug(slug);
 
   if (!pkg) {
