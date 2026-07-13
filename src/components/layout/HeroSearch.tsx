@@ -31,15 +31,7 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
     if (selectedDest) params.set("destination", selectedDest);
     if (selectedDuration) params.set("duration", selectedDuration);
     
-    if (activeTab === "sameday") {
-      if (selectedDest) {
-        router.push(`/same-tour/${selectedDest}`);
-      } else {
-        router.push("/same-tour");
-      }
-    } else {
-      router.push(`/packages?${params.toString()}`);
-    }
+    router.push(`/packages?${params.toString()}`);
   };
 
   // ── MODERN TABBED SEARCH CAPSULE (Wanderlav Style) ──
