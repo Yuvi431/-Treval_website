@@ -48,9 +48,8 @@ const NAVIGATION_ITEMS = [
   {
     label: "Tour Packages",
     children: [
-      { label: "Packages", href: "/packages" },
+      { label: "Same Day Tour", href: "/packages" },
       { label: "Golden Triangle", href: "/golden-triangle" },
-      { label: "Same Day Tour", href: "/same-tour" },
       { label: "Taj with Varanasi", href: "/taj-varanasi" },
       { label: "Taj with Khajuraho & Varanasi", href: "/taj-khajuraho-varanasi" },
       { label: "Customised Tour", href: "/custom-package" },
