@@ -79,6 +79,9 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "Marudhar Tours",
       statusBarStyle: "default",
     },
+    verification: {
+      google: "jgaL8PPdd-p7ibyX_D9LloAOqRvbFtdFNMWxKaaNdvE",
+    },
   };
 }
 
