@@ -23,7 +23,6 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // ── Images ──────────────────────────────────────────
   images: {
-    unoptimized: true,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "**.wordpress.com" },
