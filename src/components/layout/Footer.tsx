@@ -67,7 +67,7 @@ export function Footer({ settings }: FooterProps) {
               Your smart guide to Royal Rajasthan
             </h3>
 
-            <p className="text-xs text-stone-600 leading-relaxed font-medium max-w-sm">
+            <p className="text-xs text-stone-700 leading-relaxed font-medium max-w-sm">
               Crafting bespoke luxury voyages, private guided heritage tours, and thrilling Thar desert camel safaris customized entirely to your style.
             </p>
 

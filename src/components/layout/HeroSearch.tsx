@@ -40,11 +40,12 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
       <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-0 items-center">
         {/* Field 1: Keyword search / Location */}
         <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 md:border-r border-stone-100">
-          <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
+          <label htmlFor="hero-search-location" className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <MapPin size={12} className="mr-1.5 text-accent" />
             Location
           </label>
           <input
+            id="hero-search-location"
             type="text"
             placeholder="Where do you want to go?"
             value={searchQuery}
@@ -55,12 +56,13 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
 
         {/* Field 2: Destination Select / Date equivalent */}
         <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 md:border-r border-stone-100">
-          <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
+          <label htmlFor="hero-search-destination" className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <Compass size={12} className="mr-1.5 text-accent" />
             Destination
           </label>
           <div className="relative flex items-center pr-4">
             <select
+              id="hero-search-destination"
               value={selectedDest}
               onChange={(e) => setSelectedDest(e.target.value)}
               className="bg-transparent bg-none border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer appearance-none pr-6"
@@ -84,12 +86,13 @@ export function HeroSearch({ destinations }: HeroSearchProps) {
 
         {/* Field 3: Duration / People equivalent */}
         <div className="flex flex-col justify-center px-4 md:px-6 py-3 md:py-0 border-b md:border-b-0 border-stone-100">
-          <label className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
+          <label htmlFor="hero-search-duration" className="text-[10px] uppercase tracking-widest text-stone-900 font-bold mb-1.5 flex items-center">
             <Calendar size={12} className="mr-1.5 text-accent" />
             Duration
           </label>
           <div className="relative flex items-center pr-4">
             <select
+              id="hero-search-duration"
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(e.target.value)}
               className="bg-transparent bg-none border-0 p-0 text-xs font-semibold focus:outline-none focus:ring-0 text-stone-850 w-full cursor-pointer appearance-none pr-6"

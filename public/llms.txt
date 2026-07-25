@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+# Agentic & AI Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Disallow admin & private endpoints
+Disallow: /admin/
+Disallow: /wp-admin/
+Disallow: /wp-includes/
+Disallow: /api/
+Disallow: /preview/

@@ -81,6 +81,10 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     verification: {
       google: "jgaL8PPdd-p7ibyX_D9LloAOqRvbFtdFNMWxKaaNdvE",
+      yandex: "yandex-verification-code",
+      other: {
+        "msvalidate.01": "bing-verification-code",
+      },
     },
   };
 }
@@ -119,10 +123,14 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               function googleTranslateElementInit() {
-                new google.translate.TranslateElement({
-                  pageLanguage: 'en',
-                  autoDisplay: false
-                }, 'google_translate_element');
+                try {
+                  if (window.google && window.google.translate) {
+                    new window.google.translate.TranslateElement({
+                      pageLanguage: 'en',
+                      autoDisplay: false
+                    }, 'google_translate_element');
+                  }
+                } catch(e) {}
               }
             `
           }}
