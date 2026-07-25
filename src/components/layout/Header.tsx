@@ -140,6 +140,7 @@ export function Header() {
             <button
               onClick={() => setLangDropdownOpen(!langDropdownOpen)}
               className="flex items-center space-x-1.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded px-2.5 py-1 text-[11px] font-semibold transition-all text-white focus:outline-none"
+              aria-label="Select language"
             >
               <Globe size={12} className="text-accent" />
               <span>{currentLangObj.nativeName}</span>
