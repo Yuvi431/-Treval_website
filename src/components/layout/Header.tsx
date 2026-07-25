@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, PhoneCall, Globe, Search, ChevronDown } from "lucide-react";
+import { Menu, X, PhoneCall, Globe, Search, ChevronDown, Mail } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -132,7 +132,10 @@ export function Header() {
             <span>+91 95095 99502</span>
           </span>
           <span className="hidden sm:inline text-white/40">|</span>
-          <span className="hidden sm:inline text-white/80">sonusingh1985@gmail.com</span>
+          <a href="mailto:info@marudhartoursindia.com" className="hidden sm:inline-flex items-center space-x-1.5 text-white/80 hover:text-white transition-colors">
+            <Mail size={12} className="text-accent" />
+            <span>info@marudhartoursindia.com</span>
+          </a>
         </div>
         <div className="flex items-center space-x-4">
           {/* Language switcher */}
