@@ -133,7 +133,7 @@ export function Header() {
           </span>
           <span className="hidden sm:inline text-white/40">|</span>
           <a href="mailto:info@marudhartoursindia.com" className="hidden sm:inline-flex items-center space-x-1.5 text-white/80 hover:text-white transition-colors">
-            <Mail size={12} className="text-accent" />
+            <Mail size={10} className="text-accent" />
             <span>info@marudhartoursindia.com</span>
           </a>
         </div>
