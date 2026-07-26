@@ -50,12 +50,12 @@ export async function generateMetadata(): Promise<Metadata> {
       default: settings.seo_title || "Marudhar Tours India - Luxury Custom India Tour Packages",
     },
     description: settings.seo_description || "Bespoke luxury tour packages and private custom itineraries across India for travelers from the USA, UK, Japan, Switzerland, France, and Italy. Discover Rajasthan, Taj Mahal, Varanasi, and hidden gems with native expert guides.",
-    metadataBase: new URL("https://marudhartours.com"),
+    metadataBase: new URL("https://marudhartoursindia.com"),
     alternates: { canonical: "/" },
     openGraph: {
       title: settings.seo_title || "Marudhar Tours India",
       description: settings.seo_description || "Bespoke travel itineraries, private tours & desert safaris to Rajasthan and major Indian destinations.",
-      url: "https://marudhartours.com",
+      url: "https://marudhartoursindia.com",
       siteName: "Marudhar Tours India",
       images: [
         {
