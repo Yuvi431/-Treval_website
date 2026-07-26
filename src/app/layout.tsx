@@ -123,7 +123,7 @@ export default async function RootLayout({
         />
         <Script
           id="google-translate-init"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           dangerouslySetInnerHTML={{
             __html: `
               function googleTranslateElementInit() {
