@@ -131,9 +131,9 @@ export function Header() {
             <PhoneCall size={12} />
             <span>+91 95095 99502</span>
           </span>
-          <span className="hidden sm:inline text-white/40">|</span>
-          <a href="mailto:info@marudhartoursindia.com" className="hidden sm:inline-flex items-center space-x-1.5 text-white/80 hover:text-white transition-colors">
-            <Mail size={10} className="text-accent" />
+          <span className="hidden sm:inline text-white/60">|</span>
+          <a href="mailto:info@marudhartoursindia.com" className="hidden sm:inline-flex items-center space-x-1.5 text-white hover:text-accent transition-colors font-medium">
+            <Mail size={12} className="text-accent" />
             <span>info@marudhartoursindia.com</span>
           </a>
         </div>

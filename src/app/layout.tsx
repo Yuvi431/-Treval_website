@@ -42,6 +42,8 @@ const kaushanScript = Kaushan_Script({
   display: "swap",
 });
 
+import Script from "next/script";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
   return {
@@ -119,7 +121,9 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
-        <script
+        <Script
+          id="google-translate-init"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               function googleTranslateElementInit() {
@@ -135,7 +139,10 @@ export default async function RootLayout({
             `
           }}
         />
-        <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
+        <Script
+          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="lazyOnload"
+        />
       </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
         <DesignProvider>
