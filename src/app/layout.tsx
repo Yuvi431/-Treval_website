@@ -46,18 +46,19 @@ import Script from "next/script";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marudhartoursindia.com").replace(/\/$/, "");
   return {
     title: {
       template: "%s | " + (settings.seo_title || "Marudhar Tours India"),
       default: settings.seo_title || "Marudhar Tours India - Luxury Custom India Tour Packages",
     },
     description: settings.seo_description || "Bespoke luxury tour packages and private custom itineraries across India for travelers from the USA, UK, Japan, Switzerland, France, and Italy. Discover Rajasthan, Taj Mahal, Varanasi, and hidden gems with native expert guides.",
-    metadataBase: new URL("https://marudhartoursindia.com"),
+    metadataBase: new URL(siteUrl),
     alternates: { canonical: "/" },
     openGraph: {
       title: settings.seo_title || "Marudhar Tours India",
       description: settings.seo_description || "Bespoke travel itineraries, private tours & desert safaris to Rajasthan and major Indian destinations.",
-      url: "https://marudhartoursindia.com",
+      url: `${siteUrl}/`,
       siteName: "Marudhar Tours India",
       images: [
         {

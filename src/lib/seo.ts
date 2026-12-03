@@ -1,6 +1,6 @@
 import { TravelPackage, Destination, Blog, FAQ } from "./api";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://marudhartours.com";
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.marudhartoursindia.com").replace(/\/$/, "");
 
 export function getTravelAgencySchema() {
   return {
@@ -9,20 +9,15 @@ export function getTravelAgencySchema() {
     "name": "Marudhar Tours India",
     "image": `${SITE_URL}/mti-logo.jpg`,
     "@id": `${SITE_URL}/#agency`,
-    "url": SITE_URL,
-    "telephone": "+91-98290-12345",
+    "url": `${SITE_URL}/`,
+    "telephone": "+91 95095 99502",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "MTI Plaza, Near Hawa Mahal",
+      "streetAddress": "P No. 2, Kamal Gatta Colony, Talkatora Road",
       "addressLocality": "Jaipur",
       "addressRegion": "Rajasthan",
       "postalCode": "302002",
       "addressCountry": "IN"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 26.9124,
-      "longitude": 75.7873
     },
     "openingHoursSpecification": {
       "@type": "OpeningHoursSpecification",
@@ -35,12 +30,11 @@ export function getTravelAgencySchema() {
         "Saturday"
       ],
       "opens": "09:00",
-      "closes": "18:00"
+      "closes": "19:00"
     },
     "sameAs": [
-      "https://www.facebook.com/marudhartoursindia",
-      "https://www.instagram.com/marudhartoursindia",
-      "https://twitter.com/marudhartours"
+      "https://www.facebook.com/MarudharToursIndia/",
+      "https://www.instagram.com/marudhartoursindia/"
     ]
   };
 }
